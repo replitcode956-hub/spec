@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Privacy · Spectral</title>
+<style>
+:root { --bg:#000; --card:#0c0c0c; --line:#2a2a2a; --text:#fff; --dim:#a8a8a8; }
+* { box-sizing:border-box; margin:0; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--text); font:16px/1.65 system-ui,sans-serif; }
+main, .bar { max-width:980px; margin:auto; padding-inline:20px; }
+a { color:var(--text); }
+p, li, td { color:var(--dim); }
+nav { position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--line); }
+.bar { display:flex; flex-wrap:wrap; gap:6px 22px; align-items:center; padding-block:14px; }
+.bar a { text-decoration:none; font-size:.9rem; color:var(--dim); }
+.bar a:hover { color:var(--text); }
+.bar .brand { margin-right:auto; color:var(--text); font-weight:800; letter-spacing:4px; }
+header { text-align:center; padding:96px 0 72px; border-bottom:1px solid var(--line);
+  background:radial-gradient(ellipse at 50% 0, #222, transparent 70%); }
+h1 { font-size:clamp(2.4rem,8vw,4rem); line-height:1; letter-spacing:.04em; text-transform:uppercase; }
+header p { margin-top:16px; font-size:1.1rem; }
+.actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:32px 0 8px; }
+.btn { padding:13px 28px; border:1px solid var(--text); border-radius:999px; text-decoration:none; font-weight:700; }
+.btn.primary { background:var(--text); color:var(--bg); }
+.btn:hover { background:var(--text); color:var(--bg); }
+.btn.primary:hover { background:var(--bg); color:var(--text); }
+#version { font-size:.85rem; }
+section { padding-top:72px; scroll-margin-top:40px; }
+h2 { font-size:1.7rem; margin-bottom:20px; }
+h3 { font-size:1.05rem; }
+.grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); }
+.card, .log-section, details { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+.card:hover, details:hover { border-color:var(--text); }
+.highlights { margin-top:14px; }
+table { width:100%; border-collapse:collapse; }
+td { padding:14px 8px; border-bottom:1px solid var(--line); }
+td:last-child { text-align:right; }
+kbd, code { border:1px solid var(--line); border-radius:6px; padding:2px 8px; color:var(--text); overflow-wrap:anywhere; }
+pre { margin-top:20px; padding:20px; border:1px solid var(--line); border-radius:14px; overflow-x:auto; }
+pre code { border:0; padding:0; }
+ol { padding-left:22px; }
+li { margin-bottom:8px; }
+.log-section { margin-bottom:14px; }
+.log-category { display:block; margin-bottom:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; font-size:.85rem; }
+.log-list { columns:3 220px; padding-left:18px; }
+.log-list li { break-inside:avoid; font-size:.93rem; }
+details { margin-bottom:10px; padding-block:14px; }
+summary { cursor:pointer; font-weight:600; }
+details p { margin-top:10px; }
+footer { margin-top:80px; padding:28px 0; border-top:1px solid var(--line); text-align:center; font-size:.85rem; }
+:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
+.invite { display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
+.invite-icon { width:64px; height:64px; border-radius:18px; border:1px solid var(--line); display:grid; place-items:center; font-weight:800; font-size:1.5rem; overflow:hidden; filter:grayscale(1); }
+.invite-icon img { width:100%; height:100%; }
+.invite-text { flex:1; min-width:180px; }
+#account:not([hidden]) { display:flex; gap:8px; align-items:center; font-size:.9rem; }
+#avatar { border-radius:50%; }
+button, select, textarea { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+button { cursor:pointer; }
+#report-form { display:grid; gap:12px; }
+#report-form textarea { resize:vertical; }
+#report-form .btn { justify-self:start; border-color:var(--text); }
+.trap { position:absolute; left:-9999px; }
+.status { display:inline-block; margin-top:14px; padding:6px 16px; border:1px solid var(--line); border-radius:999px; color:var(--text); font-size:.9rem; }
+.notes { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<nav><div class="bar"><a class="brand" href="/">SPECTRAL</a><a href="/">Back to the site</a></div></nav>
+<main>
+<section>
+<h1>Privacy</h1>
+<p>What this website and the Spectral menu send and keep.</p>
+</section>
+<section>
+<h2>Discord login</h2>
+<p>Login is optional. It asks Discord only for your basic profile: user ID, username, display name and avatar. It does not ask for your email or messages.</p>
+<p>Your ID, name and avatar are kept in a signed cookie in your browser for 7 days. A second cookie protects the login and lasts up to 10 minutes. The site has no account database. Logging out removes the login cookie.</p>
+</section>
+<section>
+<h2>Bug reports and suggestions</h2>
+<p>Your message and its type are posted to a Spectral Discord channel. If you are logged in, your Discord name and ID are included. Messages stay in that channel until the team deletes them.</p>
+<p>Your IP address is used briefly in server memory to limit how often reports can be sent. The report does not include it.</p>
+</section>
+<section>
+<h2>The menu</h2>
+<p>The menu fetches remote configuration and sends heartbeats containing a generated session ID, the menu version and the names of modules used. The API address is set by <code>BaseUrl</code> under <code>[API]</code> in its configuration file. Update checks and downloads use GitHub.</p>
+</section>
+<section>
+<h2>Other services</h2>
+<p>The site is hosted on Vercel, which keeps its own server logs. Your browser loads images from Discord, and may contact Discord or GitHub directly if this site's own service is unavailable.</p>
+</section>
+<footer><p>Fan project, not affiliated with Another Axiom.</p></footer>
+</main>
+</body>
+</html>

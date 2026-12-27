@@ -64,6 +64,8 @@ button { cursor:pointer; }
 #report-form textarea { resize:vertical; }
 #report-form .btn { justify-self:start; border-color:var(--text); }
 .trap { position:absolute; left:-9999px; }
+.status { display:inline-block; margin-top:14px; padding:6px 16px; border:1px solid var(--line); border-radius:999px; color:var(--text); font-size:.9rem; }
+.notes { white-space:pre-wrap; overflow-wrap:anywhere; }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
@@ -84,6 +86,8 @@ button { cursor:pointer; }
 <a class="btn" id="source" href="https://github.com/saltybrand/Spectral">View on GitHub</a>
 </div>
 <p id="version"></p>
+<p id="downloads"></p>
+<p class="status" id="status"></p>
 </header>
 
 <section id="modules">
@@ -178,6 +182,11 @@ button { cursor:pointer; }
 </div>
 </section>
 
+<section id="history">
+<h2>Release history</h2>
+<div id="releases"><p><a href="https://github.com/saltybrand/Spectral/releases">See all releases on GitHub</a></p></div>
+</section>
+
 <section id="install">
 <h2>Install</h2>
 <p>You need the Windows PC version of Gorilla Tag. This is not a standalone Quest APK.</p>
@@ -240,6 +249,7 @@ button { cursor:pointer; }
 
 <footer>
 <p>Created by Cha554, Meep670 and Nova.</p>
+<p><a href="/privacy">Privacy</a></p>
 <p>For modded lobbies only. Fan project, not affiliated with Another Axiom.</p>
 </footer>
 </main>
@@ -367,6 +377,27 @@ byId("discord-icon").replaceChildren(image);
 }
 }
 
+// Edit this line when the menu's status changes.
+const STATUS = "Status: check the Discord for the latest";
+
+async function renderHistory() {
+byId("status").textContent = STATUS;
+try {
+const response = await fetch("/api/releases");
+if (!response.ok) return; // keep the GitHub link
+const { releases, downloads } = await response.json();
+byId("downloads").textContent = `${downloads.toLocaleString()} total downloads`;
+byId("releases").replaceChildren(...releases.map(({ tag_name, published_at, body }) => {
+const entry = element("details", "");
+const date = new Date(published_at).toLocaleDateString(undefined, { dateStyle: "medium" });
+entry.append(element("summary", `${tag_name} · ${date}`), element("p", body || "No release notes.", "notes"));
+return entry;
+}));
+} catch {
+// Keep the GitHub link.
+}
+}
+
 async function renderAccount() {
 try {
 const response = await fetch("/api/auth/me");
@@ -407,6 +438,7 @@ button.disabled = false;
 
 byId("report-form").addEventListener("submit", sendReport);
 renderAccount();
+renderHistory();
 renderPage();
 renderDiscord();
 renderLatestRelease();
