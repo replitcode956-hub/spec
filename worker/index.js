@@ -1,0 +1,47 @@
+// Cloudflare Worker entry point. It reuses the same handlers that Vercel runs from api/.
+import * as release from "../api/release.js";
+import * as releases from "../api/releases.js";
+import * as discord from "../api/discord.js";
+import * as report from "../api/report.js";
+import * as login from "../api/auth/login.js";
+import * as callback from "../api/auth/callback.js";
+import * as me from "../api/auth/me.js";
+import * as logout from "../api/auth/logout.js";
+
+const routes = {
+  "/api/release": release,
+  "/api/releases": releases,
+  "/api/discord": discord,
+  "/api/report": report,
+  "/api/auth/login": login,
+  "/api/auth/callback": callback,
+  "/api/auth/me": me,
+  "/api/auth/logout": logout,
+};
+const cacheable = new Set(["/api/release", "/api/releases", "/api/discord"]);
+
+export default {
+  async fetch(request, env, ctx) {
+    const { pathname, origin } = new URL(request.url);
+    const route = Object.hasOwn(routes, pathname) ? routes[pathname] : null;
+    if (!route) {
+      return pathname.startsWith("/api/") ? new Response("Not found", { status: 404 }) : env.ASSETS.fetch(request);
+    }
+    const handler = route[request.method];
+    if (!handler) return new Response("Method not allowed", { status: 405 });
+
+    // Cloudflare supplies the visitor address here; do not trust a client-sent header.
+    const headers = new Headers(request.headers);
+    headers.set("x-forwarded-for", request.headers.get("cf-connecting-ip") || "unknown");
+    const incoming = new Request(request, { headers });
+
+    if (request.method !== "GET" || !cacheable.has(pathname)) return handler(incoming);
+
+    const key = new Request(origin + pathname);
+    const hit = await caches.default.match(key);
+    if (hit) return hit;
+    const response = await handler(incoming);
+    if (response.ok) ctx.waitUntil(caches.default.put(key, response.clone()));
+    return response;
+  },
+};

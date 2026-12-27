@@ -1,0 +1,12 @@
+.git
+.wrangler
+node_modules
+api
+lib
+worker
+wrangler.jsonc
+.assetsignore
+.dev.vars
+package.json
+package-lock.json
+README.md
