@@ -298,7 +298,9 @@ const sections = [];
 let title = "CHANGES";
 let current = null;
 for (const line of (body || "").split(/\r?\n/)) {
-const heading = line.match(/^\s*#{1,6}\s+(.+?)\s*$/);
+// Also accepts "+ ADDED" or "- Removed" as headings, as used in past releases.
+const heading = line.match(/^\s*#{1,6}\s+(.+?)\s*$/)
+?? line.match(/^\s*[+-]\s+(added|fixed|removed|changed)\s*$/i);
 const item = line.match(/^\s*[-*+]\s+(.+?)\s*$/);
 if (heading) {
 title = heading[1];
