@@ -79,7 +79,7 @@ button { cursor:pointer; }
 <main id="top">
 <header>
 <h1 id="name">Spectral</h1>
-<p id="tagline">A mod menu for Gorilla Tag modded lobbies.</p>
+<p id="tagline">The only menu you will ever need.</p>
 <p>A BepInEx plugin written in C#, for PC and PC VR.</p>
 <div class="actions">
 <a class="btn primary" id="download" href="https://github.com/saltybrand/Spectral/releases/latest">Download</a>
@@ -196,7 +196,7 @@ button { cursor:pointer; }
 <li>If needed, <a href="https://docs.bepinex.dev/articles/user_guide/installation/index.html">install BepInEx 5</a>, launch the game once, then close it.</li>
 <li>Download <code>Spectral.Menu.dll</code>.</li>
 <li>Remove any older Spectral DLL, then put the new one in <code>BepInEx\plugins</code>.</li>
-<li>Launch Gorilla Tag and join a modded lobby.</li>
+<li>Launch Gorilla Tag and join a lobby.</li>
 </ol>
 <pre><code>Gorilla Tag/
   BepInEx/
@@ -249,15 +249,16 @@ button { cursor:pointer; }
 
 <footer>
 <p>Created by Cha554, Meep670 and Nova.</p>
+  <p>Now being deved by Lerpy, Meep and Corex.</p>
 <p><a href="/privacy">Privacy</a></p>
-<p>For modded lobbies only. Fan project, not affiliated with Another Axiom.</p>
+<p>Not affiliated with Another Axiom.</p>
 </footer>
 </main>
 
 <script>
 const CONFIG = {
 name: "Spectral",
-tagline: "A mod menu for Gorilla Tag modded lobbies.",
+tagline: "The only menu you need.",
 repo: "saltybrand/Spectral",
 features: [
 ["Movement", "Modules for how you get around."],
@@ -292,13 +293,11 @@ return card;
 }));
 }
 
-// Release notes format: "## ADDED" style headings followed by "- item" lines.
 function parseNotes(body) {
 const sections = [];
 let title = "CHANGES";
 let current = null;
 for (const line of (body || "").split(/\r?\n/)) {
-// Also accepts "+ ADDED" or "- Removed" as headings, as used in past releases.
 const heading = line.match(/^\s*#{1,6}\s+(.+?)\s*$/)
 ?? line.match(/^\s*[+-]\s+(added|fixed|removed|changed)\s*$/i);
 const item = line.match(/^\s*[-*+]\s+(.+?)\s*$/);
@@ -329,7 +328,7 @@ let shownRelease = "";
 async function renderLatestRelease() {
 try {
 const release = await getJson("/api/release", `https://api.github.com/repos/${CONFIG.repo}/releases/latest`);
-if (!release) return; // keep what is already on the page
+if (!release) return;
 const dll = release.assets.find((asset) => asset.name === "Spectral.Menu.dll")
 ?? release.assets.find((asset) => asset.name.endsWith(".dll"));
 const key = JSON.stringify([release.tag_name, release.body, dll?.browser_download_url]);
@@ -338,21 +337,18 @@ if (key === shownRelease) return;
 byId("download").href = dll ? dll.browser_download_url : `${repoUrl}/releases/latest`;
 byId("version").textContent = `Latest: ${release.tag_name}`;
 const sections = parseNotes(release.body);
-// A release without a bullet list leaves the previous log and its version label.
 if (sections.length) renderLog(release.tag_name, sections);
 shownRelease = key;
 } catch {
-// Offline or an unexpected response: try again on the next check.
 }
 }
 
-// Fills the invite card with live server details. The plain link works without it.
 async function getJson(endpoint, fallback) {
 try {
 const response = await fetch(endpoint);
 if (response.ok) return await response.json();
 } catch {
-// Fall through to the direct request.
+
 }
 const response = await fetch(fallback, { cache: "no-cache" });
 return response.ok ? response.json() : null;
@@ -375,18 +371,17 @@ image.src = `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size
 byId("discord-icon").replaceChildren(image);
 }
 } catch {
-// Keep the static card.
+
 }
 }
 
-// Edit this line when the menu's status changes.
 const STATUS = "Status: check the Discord for the latest";
 
 async function renderHistory() {
 byId("status").textContent = STATUS;
 try {
 const response = await fetch("/api/releases");
-if (!response.ok) return; // keep the GitHub link
+if (!response.ok) return;
 const { releases, downloads } = await response.json();
 byId("downloads").textContent = `${downloads.toLocaleString()} total downloads`;
 byId("releases").replaceChildren(...releases.map(({ tag_name, published_at, body }) => {
@@ -396,7 +391,6 @@ entry.append(element("summary", `${tag_name} · ${date}`), element("p", body || 
 return entry;
 }));
 } catch {
-// Keep the GitHub link.
 }
 }
 
@@ -411,7 +405,7 @@ else byId("avatar").hidden = true;
 byId("login").hidden = true;
 byId("account").hidden = false;
 } catch {
-// No API available: keep the log in link.
+
 }
 }
 
@@ -444,7 +438,6 @@ renderHistory();
 renderPage();
 renderDiscord();
 renderLatestRelease();
-// Unauthenticated GitHub API requests are limited to 60 per hour per IP.
 setInterval(renderLatestRelease, 10 * 60 * 1000);
 </script>
 </body>
