@@ -52,13 +52,17 @@ summary { cursor:pointer; font-weight:600; }
 details p { margin-top:10px; }
 footer { margin-top:80px; padding:28px 0; border-top:1px solid var(--line); text-align:center; font-size:.85rem; }
 :focus-visible { outline:2px solid var(--text); outline-offset:3px; }
+.invite { display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
+.invite-icon { width:64px; height:64px; border-radius:18px; border:1px solid var(--line); display:grid; place-items:center; font-weight:800; font-size:1.5rem; overflow:hidden; filter:grayscale(1); }
+.invite-icon img { width:100%; height:100%; }
+.invite-text { flex:1; min-width:180px; }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
 <body>
 <nav><div class="bar">
 <a class="brand" href="#top">SPECTRAL</a>
-<a href="#modules">Modules</a><a href="#controls">Controls</a><a href="#updates">Updates</a><a href="#install">Install</a><a href="#help">Help</a>
+<a href="#modules">Modules</a><a href="#controls">Controls</a><a href="#updates">Updates</a><a href="#install">Install</a><a href="#help">Help</a><a href="#discord">Discord</a>
 </div></nav>
 <main id="top">
 <header>
@@ -199,6 +203,18 @@ footer { margin-top:80px; padding:28px 0; border-top:1px solid var(--line); text
 <details><summary>A game update broke something</summary><p>Look for a compatible Spectral release. Source builds may need new game references or code changes.</p></details>
 </section>
 
+<section id="discord">
+<h2>Discord</h2>
+<div class="card invite">
+<div class="invite-icon" id="discord-icon" aria-hidden="true">S</div>
+<div class="invite-text">
+<h3 id="discord-name">Spectral Discord</h3>
+<p id="discord-counts">discord.gg/mistt</p>
+</div>
+<a class="btn primary" href="https://discord.gg/mistt" target="_blank" rel="noopener noreferrer">Join server</a>
+</div>
+</section>
+
 <footer>
 <p>Created by Cha554, Meep670 and Nova.</p>
 <p>For modded lobbies only. Fan project, not affiliated with Another Axiom.</p>
@@ -296,7 +312,30 @@ shownRelease = key;
 }
 }
 
+// Fills the invite card with live server details. The plain link works without it.
+async function renderDiscord() {
+try {
+const response = await fetch("https://discord.com/api/v9/invites/mistt?with_counts=true");
+if (!response.ok) return;
+const { guild, approximate_member_count: members, approximate_presence_count: online } = await response.json();
+if (!guild) return;
+byId("discord-name").textContent = guild.name;
+if (Number.isFinite(members) && Number.isFinite(online)) {
+byId("discord-counts").textContent = `${online.toLocaleString()} online · ${members.toLocaleString()} members`;
+}
+if (guild.icon) {
+const image = element("img", "");
+image.alt = "";
+image.src = `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=128`;
+byId("discord-icon").replaceChildren(image);
+}
+} catch {
+// Keep the static card.
+}
+}
+
 renderPage();
+renderDiscord();
 renderLatestRelease();
 // Unauthenticated GitHub API requests are limited to 60 per hour per IP.
 setInterval(renderLatestRelease, 10 * 60 * 1000);
