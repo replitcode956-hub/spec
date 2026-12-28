@@ -1,6 +1,7 @@
 // Cloudflare Worker entry point. It reuses the same handlers that Vercel runs from api/.
 import * as release from "../api/release.js";
 import * as releases from "../api/releases.js";
+import * as vouches from "../api/vouches.js";
 import * as discord from "../api/discord.js";
 import * as report from "../api/report.js";
 import * as login from "../api/auth/login.js";
@@ -9,6 +10,7 @@ import * as me from "../api/auth/me.js";
 import * as logout from "../api/auth/logout.js";
 
 const routes = {
+  "/api/vouches": vouches,
   "/api/release": release,
   "/api/releases": releases,
   "/api/discord": discord,
@@ -18,7 +20,7 @@ const routes = {
   "/api/auth/me": me,
   "/api/auth/logout": logout,
 };
-const cacheable = new Set(["/api/release", "/api/releases", "/api/discord"]);
+const cacheable = new Set(["/api/vouches", "/api/release", "/api/releases", "/api/discord"]);
 
 export default {
   async fetch(request, env, ctx) {

@@ -222,6 +222,12 @@ button { cursor:pointer; }
 <details><summary>A game update broke something</summary><p>Look for a compatible Spectral release. Source builds may need new game references or code changes.</p></details>
 </section>
 
+<section id="vouches" hidden>
+<h2>Vouches</h2>
+<p id="vouch-count"></p>
+<div class="grid" id="vouch-list"></div>
+</section>
+
 <section id="discord">
 <h2>Discord</h2>
 <div class="card invite">
@@ -394,6 +400,24 @@ return entry;
 }
 }
 
+async function renderVouches() {
+try {
+const response = await fetch("/api/vouches");
+if (!response.ok) return; // the section stays hidden
+const { vouches, positive, negative } = await response.json();
+if (!vouches.length) return;
+byId("vouch-count").textContent = `From our Discord's latest messages: ${positive} +rep, ${negative} -rep. Newest +rep shown.`;
+byId("vouch-list").replaceChildren(...vouches.map(({ name, text, date }) => {
+const card = element("div", "", "card");
+card.append(element("h3", name), element("p", text, "notes"), element("p", new Date(date).toLocaleDateString()));
+return card;
+}));
+byId("vouches").hidden = false;
+} catch {
+// Keep the section hidden.
+}
+}
+
 async function renderAccount() {
 try {
 const response = await fetch("/api/auth/me");
@@ -435,6 +459,7 @@ button.disabled = false;
 byId("report-form").addEventListener("submit", sendReport);
 renderAccount();
 renderHistory();
+renderVouches();
 renderPage();
 renderDiscord();
 renderLatestRelease();

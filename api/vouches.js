@@ -1,0 +1,24 @@
+import { cached, json } from "../lib/http.js";
+
+export async function GET() {
+  const { DISCORD_BOT_TOKEN: token, VOUCH_CHANNEL_ID: channel } = process.env;
+  if (!token || !/^\d{17,20}$/.test(channel || "")) return json({ error: "Vouches are not set up yet." }, 503);
+  try {
+    const response = await fetch(`https://discord.com/api/v10/channels/${channel}/messages?limit=100`, {
+      headers: { authorization: `Bot ${token}`, "user-agent": "DiscordBot (https://github.com/replitcode956-hub/spec, 1.0)" },
+    });
+    if (!response.ok) return json({ error: "vouches unavailable" }, 502);
+    const rated = (await response.json())
+      .filter((message) => !message.author.bot && /^[+-]rep\b/i.test(message.content.trim()));
+    const positive = rated.filter((message) => message.content.trim().startsWith("+"));
+    // Only the display name, text and date leave the server: no IDs or avatars.
+    const vouches = positive.slice(0, 12).map(({ author, content, timestamp }) => ({
+      name: author.global_name || author.username,
+      text: content.trim().slice(4).replace(/<[^>]*>/g, "").trim().slice(0, 300),
+      date: timestamp,
+    })).filter((vouch) => vouch.text);
+    return cached({ vouches, positive: positive.length, negative: rated.length - positive.length }, 300);
+  } catch {
+    return json({ error: "vouches unavailable" }, 502);
+  }
+}
