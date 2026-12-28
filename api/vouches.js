@@ -8,11 +8,20 @@ export async function GET() {
   // A bot token is three dot-separated parts. Never echo the value.
   if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return json({ error: "The saved bot token is not a valid token format." }, 503);
   try {
-    const response = await fetch(`https://discord.com/api/v10/channels/${channel}/messages?limit=100`, {
-      headers: { authorization: `Bot ${token}`, "user-agent": "DiscordBot (https://github.com/replitcode956-hub/spec, 1.0)" },
-    });
-    if (!response.ok) return json({ error: "vouches unavailable", discordStatus: response.status }, 502);
-    const messages = await response.json();
+    // Discord returns 100 messages a page, newest first. 30 pages stays within Cloudflare's request limit.
+    const messages = [];
+    let complete = false;
+    for (let page = 0; page < 30 && !complete; page++) {
+      const before = messages.length ? `&before=${messages.at(-1).id}` : "";
+      const response = await fetch(`https://discord.com/api/v10/channels/${channel}/messages?limit=100${before}`, {
+        headers: { authorization: `Bot ${token}`, "user-agent": "DiscordBot (https://github.com/replitcode956-hub/spec, 1.0)" },
+      });
+      // Fail rather than publish a count from part of the channel.
+      if (!response.ok) return json({ error: "vouches unavailable", discordStatus: response.status }, 502);
+      const batch = await response.json();
+      messages.push(...batch);
+      complete = batch.length < 100;
+    }
     const rated = messages
       .filter((message) => !message.author.bot && /^[+-]rep\b/i.test(message.content.trim()));
     const positive = rated.filter((message) => message.content.trim().startsWith("+"));
@@ -24,7 +33,7 @@ export async function GET() {
     })).filter((vouch) => vouch.text);
     // "read" and "blank" show whether Discord is sending message text (Message Content Intent).
     const blank = messages.filter((message) => !message.author.bot && !message.content).length;
-    return cached({ vouches, positive: positive.length, negative: rated.length - positive.length, read: messages.length, blank }, 60);
+    return cached({ vouches, positive: positive.length, negative: rated.length - positive.length, read: messages.length, blank, complete }, 300);
   } catch (error) {
     // Only the error type: its message could contain the token.
     return json({ error: "vouches unavailable", reason: error.name }, 502);

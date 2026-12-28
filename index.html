@@ -66,6 +66,9 @@ button { cursor:pointer; }
 .trap { position:absolute; left:-9999px; }
 .status { display:inline-block; margin-top:14px; padding:6px 16px; border:1px solid var(--line); border-radius:999px; color:var(--text); font-size:.9rem; }
 .notes { white-space:pre-wrap; overflow-wrap:anywhere; }
+.rep:not([hidden]) { display:flex; gap:14px; margin-bottom:16px; }
+.rep .card { flex:1; text-align:center; }
+.rep strong { font-size:2.6rem; line-height:1.2; }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
@@ -224,6 +227,10 @@ button { cursor:pointer; }
 
 <section id="vouches">
 <h2>Vouches</h2>
+<div class="rep" id="rep" hidden>
+<div class="card"><strong id="rep-up">0</strong><p>+rep</p></div>
+<div class="card"><strong id="rep-down">0</strong><p>-rep</p></div>
+</div>
 <p id="vouch-count">Selected +rep messages from our Discord.</p>
 <div class="grid" id="vouch-list">
 <div class="card"><h3>party</h3><p class="notes">awesome menu</p><p><time datetime="2026-12-09">12/9/2026</time></p></div>
@@ -409,9 +416,15 @@ async function renderVouches() {
 try {
 const response = await fetch("/api/vouches");
 if (!response.ok) return; // keep the saved vouches
-const { vouches, positive, negative } = await response.json();
+const { vouches, positive, negative, complete } = await response.json();
+if (!positive && !negative) return;
+byId("rep-up").textContent = positive.toLocaleString();
+byId("rep-down").textContent = negative.toLocaleString();
+byId("rep").hidden = false;
 if (!vouches.length) return;
-byId("vouch-count").textContent = `From our Discord's latest messages: ${positive} +rep, ${negative} -rep. Newest +rep shown.`;
+byId("vouch-count").textContent = complete
+? "Counted from our whole vouch channel. Newest +rep shown."
+: "Counted from the latest 3,000 messages in our vouch channel. Newest +rep shown.";
 byId("vouch-list").replaceChildren(...vouches.map(({ name, text, date }) => {
 const card = element("div", "", "card");
 card.append(element("h3", name), element("p", text, "notes"), element("p", new Date(date).toLocaleDateString()));
