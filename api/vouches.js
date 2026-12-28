@@ -7,7 +7,7 @@ export async function GET() {
     const response = await fetch(`https://discord.com/api/v10/channels/${channel}/messages?limit=100`, {
       headers: { authorization: `Bot ${token}`, "user-agent": "DiscordBot (https://github.com/replitcode956-hub/spec, 1.0)" },
     });
-    if (!response.ok) return json({ error: "vouches unavailable" }, 502);
+    if (!response.ok) return json({ error: "vouches unavailable", discordStatus: response.status }, 502);
     const rated = (await response.json())
       .filter((message) => !message.author.bot && /^[+-]rep\b/i.test(message.content.trim()));
     const positive = rated.filter((message) => message.content.trim().startsWith("+"));
