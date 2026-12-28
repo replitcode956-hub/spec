@@ -1,7 +1,9 @@
 import { cached, json } from "../lib/http.js";
 
 export async function GET() {
-  const { DISCORD_BOT_TOKEN: token, VOUCH_CHANNEL_ID: channel } = process.env;
+  const { VOUCH_CHANNEL_ID: channel } = process.env;
+  // Tolerate stray spaces, quotes or a "Bot " prefix picked up while pasting.
+  const token = (process.env.DISCORD_BOT_TOKEN || "").trim().replace(/^["']|["']$/g, "").replace(/^Bot\s+/i, "");
   if (!token || !/^\d{17,20}$/.test(channel || "")) return json({ error: "Vouches are not set up yet." }, 503);
   try {
     const response = await fetch(`https://discord.com/api/v10/channels/${channel}/messages?limit=100`, {
@@ -18,7 +20,8 @@ export async function GET() {
       date: timestamp,
     })).filter((vouch) => vouch.text);
     return cached({ vouches, positive: positive.length, negative: rated.length - positive.length }, 300);
-  } catch {
-    return json({ error: "vouches unavailable" }, 502);
+  } catch (error) {
+    // Only the error type: its message could contain the token.
+    return json({ error: "vouches unavailable", reason: error.name }, 502);
   }
 }
