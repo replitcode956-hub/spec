@@ -5,6 +5,8 @@ export async function GET() {
   // Tolerate stray spaces, quotes or a "Bot " prefix picked up while pasting.
   const token = (process.env.DISCORD_BOT_TOKEN || "").trim().replace(/^["']|["']$/g, "").replace(/^Bot\s+/i, "");
   if (!token || !/^\d{17,20}$/.test(channel || "")) return json({ error: "Vouches are not set up yet." }, 503);
+  // A bot token is three dot-separated parts. Never echo the value.
+  if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return json({ error: "The saved bot token is not a valid token format." }, 503);
   try {
     const response = await fetch(`https://discord.com/api/v10/channels/${channel}/messages?limit=100`, {
       headers: { authorization: `Bot ${token}`, "user-agent": "DiscordBot (https://github.com/replitcode956-hub/spec, 1.0)" },
