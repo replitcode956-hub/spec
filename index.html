@@ -222,10 +222,15 @@ button { cursor:pointer; }
 <details><summary>A game update broke something</summary><p>Look for a compatible Spectral release. Source builds may need new game references or code changes.</p></details>
 </section>
 
-<section id="vouches" hidden>
+<section id="vouches">
 <h2>Vouches</h2>
-<p id="vouch-count"></p>
-<div class="grid" id="vouch-list"></div>
+<p id="vouch-count">Selected +rep messages from our Discord.</p>
+<div class="grid" id="vouch-list">
+<div class="card"><h3>party</h3><p class="notes">awesome menu</p><p><time datetime="2026-12-09">12/9/2026</time></p></div>
+<div class="card"><h3>Iwillrage_yt</h3><p class="notes">best menu in the game. ive been using it for about half a year now. its peak</p><p><time datetime="2026-12-01">12/1/2026</time></p></div>
+<div class="card"><h3>justodinnvr</h3><p class="notes">Very Good, Many OP Mods, No Search bar.</p><p><time datetime="2026-08-07">8/7/2026</time></p></div>
+<div class="card"><h3>proxxykid</h3><p class="notes">W</p><p><time datetime="2026-08-01">8/1/2026</time></p></div>
+</div>
 </section>
 
 <section id="discord">
@@ -403,7 +408,7 @@ return entry;
 async function renderVouches() {
 try {
 const response = await fetch("/api/vouches");
-if (!response.ok) return; // the section stays hidden
+if (!response.ok) return; // keep the saved vouches
 const { vouches, positive, negative } = await response.json();
 if (!vouches.length) return;
 byId("vouch-count").textContent = `From our Discord's latest messages: ${positive} +rep, ${negative} -rep. Newest +rep shown.`;
@@ -412,9 +417,8 @@ const card = element("div", "", "card");
 card.append(element("h3", name), element("p", text, "notes"), element("p", new Date(date).toLocaleDateString()));
 return card;
 }));
-byId("vouches").hidden = false;
 } catch {
-// Keep the section hidden.
+// Keep the saved vouches.
 }
 }
 
