@@ -12,7 +12,8 @@ export async function GET() {
       headers: { authorization: `Bot ${token}`, "user-agent": "DiscordBot (https://github.com/replitcode956-hub/spec, 1.0)" },
     });
     if (!response.ok) return json({ error: "vouches unavailable", discordStatus: response.status }, 502);
-    const rated = (await response.json())
+    const messages = await response.json();
+    const rated = messages
       .filter((message) => !message.author.bot && /^[+-]rep\b/i.test(message.content.trim()));
     const positive = rated.filter((message) => message.content.trim().startsWith("+"));
     // Only the display name, text and date leave the server: no IDs or avatars.
@@ -21,7 +22,9 @@ export async function GET() {
       text: content.trim().slice(4).replace(/<[^>]*>/g, "").trim().slice(0, 300),
       date: timestamp,
     })).filter((vouch) => vouch.text);
-    return cached({ vouches, positive: positive.length, negative: rated.length - positive.length }, 300);
+    // "read" and "blank" show whether Discord is sending message text (Message Content Intent).
+    const blank = messages.filter((message) => !message.author.bot && !message.content).length;
+    return cached({ vouches, positive: positive.length, negative: rated.length - positive.length, read: messages.length, blank }, 60);
   } catch (error) {
     // Only the error type: its message could contain the token.
     return json({ error: "vouches unavailable", reason: error.name }, 502);
