@@ -2,6 +2,8 @@
 import * as release from "../api/release.js";
 import * as releases from "../api/releases.js";
 import * as vouches from "../api/vouches.js";
+import * as status from "../api/status.js";
+import * as adminMe from "../api/admin/me.js";
 import * as discord from "../api/discord.js";
 import * as report from "../api/report.js";
 import * as login from "../api/auth/login.js";
@@ -11,6 +13,8 @@ import * as logout from "../api/auth/logout.js";
 
 const routes = {
   "/api/vouches": vouches,
+  "/api/status": status,
+  "/api/admin/me": adminMe,
   "/api/release": release,
   "/api/releases": releases,
   "/api/discord": discord,
@@ -37,7 +41,7 @@ export default {
     headers.set("x-forwarded-for", request.headers.get("cf-connecting-ip") || "unknown");
     const incoming = new Request(request, { headers });
 
-    if (request.method !== "GET" || !cacheable.has(pathname)) return handler(incoming);
+    if (request.method !== "GET" || !cacheable.has(pathname)) return handler(incoming, env);
 
     const key = new Request(origin + pathname);
     const hit = await caches.default.match(key);

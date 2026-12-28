@@ -91,6 +91,7 @@ button { cursor:pointer; }
 <p id="version"></p>
 <p id="downloads"></p>
 <p class="status" id="status"></p>
+<p id="announcement" class="notes" hidden></p>
 </header>
 
 <section id="modules">
@@ -393,10 +394,10 @@ byId("discord-icon").replaceChildren(image);
 }
 }
 
+// Shown until an admin sets a status on /admin.
 const STATUS = "Status: check the Discord for the latest";
 
 async function renderHistory() {
-byId("status").textContent = STATUS;
 try {
 const response = await fetch("/api/releases");
 if (!response.ok) return;
@@ -432,6 +433,20 @@ return card;
 }));
 } catch {
 // Keep the saved vouches.
+}
+}
+
+async function renderStatus() {
+byId("status").textContent = STATUS;
+try {
+const response = await fetch("/api/status");
+if (!response.ok) return;
+const { status, announcement } = await response.json();
+if (status) byId("status").textContent = `Status: ${status}`;
+byId("announcement").textContent = announcement;
+byId("announcement").hidden = !announcement;
+} catch {
+// Keep the default status.
 }
 }
 
@@ -476,6 +491,7 @@ button.disabled = false;
 byId("report-form").addEventListener("submit", sendReport);
 renderAccount();
 renderHistory();
+renderStatus();
 renderVouches();
 renderPage();
 renderDiscord();
