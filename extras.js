@@ -21,7 +21,7 @@
   };
 
   // Skip link, progress bar and back-to-top button.
-  document.body.prepend(make("a", { className: "skip", href: "#modules", textContent: "Skip to content" }));
+  document.body.prepend(make("a", { className: "skip", href: "#" + ($("main section")?.id || "top"), textContent: "Skip to content" }));
   const progress = make("div", { id: "progress" });
   const top = make("button", { id: "to-top", type: "button", textContent: "↑ Top", hidden: true });
   top.addEventListener("click", () => scrollTo({ top: 0 }));
@@ -66,7 +66,7 @@
 
   // FAQ search, with "/" as a shortcut.
   const search = $("#faq-search");
-  search.addEventListener("input", () => {
+  search?.addEventListener("input", () => {
     const query = search.value.trim().toLowerCase();
     let shown = 0;
     $$("#faq-list details").forEach((item) => {
@@ -76,7 +76,7 @@
     $("#faq-empty").hidden = shown > 0;
   });
   addEventListener("keydown", (event) => {
-    if (event.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) {
+    if (search && event.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) {
       event.preventDefault();
       search.focus();
     }
@@ -85,7 +85,7 @@
   // Release history search.
   const releases = $("#releases");
   const releaseSearch = make("input", { type: "search", placeholder: "Search release notes", ariaLabel: "Search release notes" });
-  releases.before(releaseSearch);
+  releases?.before(releaseSearch);
   releaseSearch.addEventListener("input", () => {
     const query = releaseSearch.value.trim().toLowerCase();
     $$("details", releases).forEach((item) => (item.hidden = !item.textContent.toLowerCase().includes(query)));
@@ -106,6 +106,7 @@
 
   // Report form: character count and a saved draft.
   const message = $("#message");
+  if (message) {
   const count = make("p", { className: "small" });
   message.after(count);
   const update = () => (count.textContent = `${message.value.length} / 1500`);
@@ -113,9 +114,12 @@
   update();
   message.addEventListener("input", () => { update(); store.set("draft", message.value); });
   $("#report-form").addEventListener("reset", () => { store.set("draft", ""); setTimeout(update); });
+  }
 
   // Details of the latest file: date, size and SHA-256.
   async function fileDetails() {
+    const card = $("#file-info");
+    if (!card) return;
     const response = await fetch("/api/release");
     if (!response.ok) return;
     const release = await response.json();
@@ -125,7 +129,7 @@
     if (dll.size) parts.push(`${(dll.size / 1048576).toFixed(2)} MB`);
     if (release.published_at) parts.push(`released ${new Date(release.published_at).toLocaleDateString(undefined, { dateStyle: "medium" })}`);
     const info = make("p", { className: "small", textContent: parts.join(" · ") });
-    $("#version").after(info);
+    card.replaceChildren(info);
     const hash = dll.digest?.startsWith("sha256:") ? dll.digest.slice(7) : "";
     if (hash) {
       const line = make("p", { className: "small" });
