@@ -1,11 +1,10 @@
-// Optional page features. The site still works if this file fails to load.
 (() => {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
   const store = {
     get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-    set(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode */ } },
+    set(key, value) { try { localStorage.setItem(key, value); } catch {  } },
   };
 
   async function copy(text, button) {
@@ -20,14 +19,12 @@
     return button;
   };
 
-  // Skip link, progress bar and back-to-top button.
   document.body.prepend(make("a", { className: "skip", href: "#" + ($("main section")?.id || "top"), textContent: "Skip to content" }));
   const progress = make("div", { id: "progress" });
   const top = make("button", { id: "to-top", type: "button", textContent: "↑ Top", hidden: true });
   top.addEventListener("click", () => scrollTo({ top: 0 }));
   document.body.append(progress, top);
 
-  // Highlight the section being read.
   const links = $$('nav a[href^="#"]:not(.brand)');
   function onScroll() {
     const room = document.documentElement.scrollHeight - innerHeight;
@@ -43,7 +40,6 @@
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // Light and dark theme.
   const theme = make("button", { type: "button" });
   const applyTheme = (value) => {
     document.documentElement.dataset.theme = value;
@@ -58,12 +54,10 @@
   theme.className = "theme-toggle";
   $("nav .bar")?.append(theme);
 
-  // Copy buttons for folder paths.
   $$("#settings code, #help code").forEach((code) => {
     if (code.textContent.includes("\\")) code.after(copyButton("Copy", () => code.textContent));
   });
 
-  // FAQ search, with "/" as a shortcut.
   const search = $("#faq-search");
   search?.addEventListener("input", () => {
     const query = search.value.trim().toLowerCase();
@@ -81,7 +75,6 @@
     }
   });
 
-  // Release history search.
   const releases = $("#releases");
   const releaseSearch = make("input", { type: "search", placeholder: "Search release notes", ariaLabel: "Search release notes" });
   releases?.before(releaseSearch);
@@ -90,7 +83,6 @@
     $$("details", releases).forEach((item) => (item.hidden = !item.textContent.toLowerCase().includes(query)));
   });
 
-  // Install checklist that remembers ticks.
   const done = new Set((store.get("install") || "").split(",").filter(Boolean));
   $$("#install ol li").forEach((step, index) => {
     const box = make("input", { type: "checkbox", checked: done.has(String(index)), ariaLabel: "Step done" });
@@ -103,7 +95,6 @@
     step.prepend(box);
   });
 
-  // Report form: character count and a saved draft.
   const message = $("#message");
   if (message) {
   const count = make("p", { className: "small" });
@@ -115,7 +106,6 @@
   $("#report-form").addEventListener("reset", () => { store.set("draft", ""); setTimeout(update); });
   }
 
-  // Details of the latest file: name, size and date.
   async function fileDetails() {
     const card = $("#file-info");
     if (!card) return;
@@ -132,7 +122,6 @@
   }
   fileDetails().catch(() => {});
 
-  // Fade sections in as they appear.
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (entry.isIntersecting) { entry.target.classList.add("seen"); observer.unobserve(entry.target); }

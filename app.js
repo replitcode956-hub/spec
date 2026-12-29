@@ -11,7 +11,6 @@ features: [
 ],
 };
 
-// A page without an element gets a detached stand-in, so both pages can share this file.
 const byId = (id) => document.getElementById(id) || document.createElement("div");
 const repoUrl = `https://github.com/${CONFIG.repo}`;
 
@@ -115,7 +114,6 @@ byId("discord-icon").replaceChildren(image);
 }
 }
 
-// Shown until an admin sets a status on /admin.
 const STATUS = "Status: check the Discord for the latest";
 
 async function renderHistory() {
@@ -134,10 +132,35 @@ return entry;
 }
 }
 
+const VOUCHES_SHOWN = 6;
+const ROTATE_MS = 10 * 1000;
+const REFRESH_MS = 5 * 60 * 1000;
+let latestVouches = [];
+let vouchStart = 0;
+
+function showVouches() {
+const count = Math.min(VOUCHES_SHOWN, latestVouches.length);
+const shown = Array.from({ length: count }, (_, index) => latestVouches[(vouchStart + index) % latestVouches.length]);
+byId("vouch-list").replaceChildren(...shown.map(({ name, text, date }) => {
+const card = element("div", "", "card");
+const title = element("h3", name);
+title.dataset.letter = (Array.from(name)[0] || "?").toUpperCase();
+card.append(title, element("p", text, "notes"), element("p", new Date(date).toLocaleDateString()));
+return card;
+}));
+}
+
+function rotateVouches() {
+const list = byId("vouch-list");
+if (document.hidden || list.matches(":hover") || latestVouches.length <= VOUCHES_SHOWN) return;
+vouchStart = (vouchStart + VOUCHES_SHOWN) % latestVouches.length;
+showVouches();
+}
+
 async function renderVouches() {
 try {
 const response = await fetch("/api/vouches");
-if (!response.ok) return; // keep the saved vouches
+if (!response.ok) return;
 const { vouches, positive, negative, complete } = await response.json();
 if (!positive && !negative) return;
 byId("rep-up").textContent = positive.toLocaleString();
@@ -145,17 +168,12 @@ byId("rep-down").textContent = negative.toLocaleString();
 byId("rep").hidden = false;
 if (!vouches.length) return;
 byId("vouch-count").textContent = complete
-? "Counted from our whole vouch channel. Newest +rep shown."
-: "Counted from the latest 3,000 messages in our vouch channel. Newest +rep shown.";
-byId("vouch-list").replaceChildren(...vouches.map(({ name, text, date }) => {
-const card = element("div", "", "card");
-const title = element("h3", name);
-title.dataset.letter = (Array.from(name)[0] || "?").toUpperCase();
-card.append(title, element("p", text, "notes"), element("p", new Date(date).toLocaleDateString()));
-return card;
-}));
+? "Counted from our whole vouch channel. Showing recent +rep in turns."
+: "Counted from the latest 3,000 messages in our vouch channel. Showing recent +rep in turns.";
+latestVouches = vouches;
+if (vouchStart >= vouches.length) vouchStart = 0;
+showVouches();
 } catch {
-// Keep the saved vouches.
 }
 }
 
@@ -176,7 +194,6 @@ if (settings.linkUrl) {
 link.href = settings.linkUrl;
 link.textContent = settings.linkText || "Read more";
 }
-// Switches from the admin page. A stylesheet rule keeps later scripts from undoing them.
 const hide = [];
 if (settings.pauseDownload) {
 hide.push("#download");
@@ -190,7 +207,6 @@ style.textContent = `${hide.join(",")} { display:none !important; }`;
 document.head.append(style);
 }
 } catch {
-// Keep the defaults.
 }
 }
 
@@ -233,7 +249,6 @@ button.disabled = false;
 }
 
 byId("report-form").addEventListener("submit", sendReport);
-// Drop characters the server would refuse, turning curly quotes and the rest into nothing.
 byId("message").addEventListener("input", (event) => {
 const clean = event.target.value.replace(/[^A-Za-z0-9 \r\n,./?!]/g, "");
 if (clean !== event.target.value) {
@@ -245,6 +260,8 @@ renderAccount();
 renderHistory();
 renderStatus();
 renderVouches();
+setInterval(renderVouches, REFRESH_MS);
+setInterval(rotateVouches, ROTATE_MS);
 renderPage();
 renderDiscord();
 renderLatestRelease();

@@ -4,7 +4,6 @@ const REPO = "saltybrand/Spectral";
 
 export async function GET() {
   const headers = { accept: "application/vnd.github+json", "user-agent": "spectral-site" };
-  // Optional: a token raises GitHub's rate limit.
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   try {
     const response = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers });

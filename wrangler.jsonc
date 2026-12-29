@@ -2,9 +2,7 @@
   "name": "spec",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  // Gives the handlers node:crypto and process.env.
   "compatibility_flags": ["nodejs_compat"],
-  // Keeps variables set in the dashboard when a new version deploys.
   "keep_vars": true,
   "kv_namespaces": [{ "binding": "STORE", "id": "7b3ae3b3e6b6454282f804e1b98c1dfe" }],
   "assets": {

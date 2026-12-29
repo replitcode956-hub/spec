@@ -3,6 +3,6 @@ import { json } from "../../lib/http.js";
 
 export function GET(request) {
   let user = null;
-  try { user = readSession(request); } catch { /* login not configured */ }
+  try { user = readSession(request); } catch {  }
   return json({ user: user && { id: user.id, name: user.name, avatar: user.avatar } });
 }

@@ -13,7 +13,6 @@ export async function GET() {
       .flatMap((release) => release.assets)
       .filter((asset) => asset.name.endsWith(".dll"))
       .reduce((total, asset) => total + asset.download_count, 0);
-    // Old builds are listed without file links on purpose.
     const releases = published.map(({ tag_name, published_at, body }) => ({ tag_name, published_at, body }));
     return cached({ releases, downloads }, 600);
   } catch {

@@ -11,7 +11,6 @@ export async function GET(request) {
   const code = query.get("code");
   const state = query.get("state");
   const clearState = cookie("oauth_state", "", 0);
-  // The state check stops another site from logging a visitor in.
   if (!code || !state || state !== readCookie(request, "oauth_state")) return redirect("/", [clearState]);
 
   try {

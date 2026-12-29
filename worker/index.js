@@ -1,4 +1,3 @@
-// Cloudflare Worker entry point. It reuses the same handlers that Vercel runs from api/.
 import * as release from "../api/release.js";
 import * as releases from "../api/releases.js";
 import * as vouches from "../api/vouches.js";
@@ -34,13 +33,11 @@ const routes = {
 };
 const cacheable = new Set(["/api/vouches", "/api/release", "/api/releases", "/api/discord"]);
 
-// Visitors must log in, and anyone who is not an admin gets the ordinary 404 page.
 function admin(request, env, origin) {
   let user = null;
-  try { user = readSession(request); } catch { /* login not configured */ }
+  try { user = readSession(request); } catch {  }
   if (!user) return redirect("/api/auth/login?next=admin");
   if (!isAdmin(user)) return env.ASSETS.fetch(new Request(`${origin}/not-found`));
-  // The nonce lets this page's own script run and nothing injected.
   const nonce = crypto.randomUUID().replaceAll("-", "");
   return new Response(adminPage.replace("<script>", `<script nonce="${nonce}">`), {
     headers: {
@@ -76,7 +73,6 @@ async function handle(request, env, ctx) {
   const handler = route[request.method];
   if (!handler) return new Response("Method not allowed", { status: 405 });
 
-  // Cloudflare supplies the visitor address here; do not trust a client-sent header.
   const headers = new Headers(request.headers);
   headers.set("x-forwarded-for", request.headers.get("cf-connecting-ip") || "unknown");
   const incoming = new Request(request, { headers });

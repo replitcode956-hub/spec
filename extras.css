@@ -14,13 +14,11 @@ button.copy { margin-left:8px; padding:2px 10px; font-size:.8rem; }
 #install li.done { opacity:.5; text-decoration:line-through; }
 .fade { opacity:0; transform:translateY(14px); transition:opacity .5s, transform .5s; }
 .fade.seen { opacity:1; transform:none; }
-/* Title */
 @font-face { font-family:"Orbitron"; src:url("/fonts/orbitron-latin-800-normal.woff2") format("woff2"); font-weight:800; font-display:swap; }
 h1 { font-family:"Orbitron", system-ui, sans-serif; font-weight:800; text-shadow:0 0 34px rgba(255,255,255,.35); }
 header h1 { font-size:clamp(2rem,9.5vw,6rem); }
 :root[data-theme="light"] h1 { text-shadow:none; }
 
-/* Drifting dot grid behind the top section */
 header { position:relative; overflow:hidden; isolation:isolate; }
 header::before { content:""; position:absolute; inset:-56px; z-index:-1; pointer-events:none;
   background-image:radial-gradient(var(--dim) 1px, transparent 1.5px); background-size:28px 28px; opacity:.35;
@@ -28,12 +26,10 @@ header::before { content:""; position:absolute; inset:-56px; z-index:-1; pointer
   animation:drift 14s linear infinite; }
 @keyframes drift { to { transform:translate(28px,28px); } }
 
-/* Release facts in one row */
 .pills { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:22px; padding-inline:12px; }
 header .pills p { margin:0; padding:5px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--text); font-size:.85rem; }
 header .pills p:empty { display:none; }
 
-/* Vouch cards */
 #vouch-count { margin-bottom:14px; }
 #vouch-list .card { display:flex; flex-direction:column; gap:8px; }
 #vouch-list h3 { display:flex; align-items:center; gap:10px; overflow-wrap:anywhere; }

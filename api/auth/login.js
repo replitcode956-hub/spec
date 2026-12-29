@@ -14,7 +14,6 @@ export function GET(request) {
     scope: "identify",
     state,
   });
-  // Only a fixed value is accepted, so login cannot redirect off this site.
   const next = request && new URL(request.url).searchParams.get("next") === "admin" ? "admin" : "";
   return redirect(url.href, [cookie("oauth_state", state, 600), cookie("next", next, next ? 600 : 0)]);
 }

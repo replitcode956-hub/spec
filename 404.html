@@ -15,7 +15,8 @@ main, .bar { max-width:980px; margin:auto; padding-inline:20px; }
 a { color:var(--text); }
 p, li, td { color:var(--dim); }
 nav { position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--line); }
-.bar { display:flex; flex-wrap:wrap; gap:6px 22px; align-items:center; padding-block:14px; }
+.bar { display:flex; flex-wrap:wrap; gap:8px clamp(18px,3vw,38px); align-items:center; padding-block:18px; }
+nav .bar { max-width:1280px; padding-inline:clamp(20px,4vw,48px); }
 .bar a { text-decoration:none; font-size:.9rem; color:var(--dim); }
 .bar a:hover { color:var(--text); }
 .bar .brand { margin-right:auto; color:var(--text); font-weight:800; letter-spacing:4px; }
