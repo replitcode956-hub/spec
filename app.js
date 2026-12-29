@@ -149,7 +149,9 @@ byId("vouch-count").textContent = complete
 : "Counted from the latest 3,000 messages in our vouch channel. Newest +rep shown.";
 byId("vouch-list").replaceChildren(...vouches.map(({ name, text, date }) => {
 const card = element("div", "", "card");
-card.append(element("h3", name), element("p", text, "notes"), element("p", new Date(date).toLocaleDateString()));
+const title = element("h3", name);
+title.dataset.letter = (Array.from(name)[0] || "?").toUpperCase();
+card.append(title, element("p", text, "notes"), element("p", new Date(date).toLocaleDateString()));
 return card;
 }));
 } catch {

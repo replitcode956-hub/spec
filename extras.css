@@ -6,7 +6,7 @@
 .skip { position:absolute; left:-9999px; }
 .skip:focus { left:12px; top:12px; z-index:4; background:var(--bg); padding:8px 12px; }
 .bar a[aria-current="true"] { color:var(--text); text-decoration:underline; text-underline-offset:6px; }
-.tools { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+.bar .theme-toggle { padding:4px 12px; font-size:.8rem; }
 .small { font-size:.85rem; }
 input[type="search"] { width:100%; margin-bottom:14px; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
 button.copy { margin-left:8px; padding:2px 10px; font-size:.8rem; }
@@ -14,6 +14,34 @@ button.copy { margin-left:8px; padding:2px 10px; font-size:.8rem; }
 #install li.done { opacity:.5; text-decoration:line-through; }
 .fade { opacity:0; transform:translateY(14px); transition:opacity .5s, transform .5s; }
 .fade.seen { opacity:1; transform:none; }
+/* Title */
+@font-face { font-family:"Orbitron"; src:url("/fonts/orbitron-latin-800-normal.woff2") format("woff2"); font-weight:800; font-display:swap; }
+h1 { font-family:"Orbitron", system-ui, sans-serif; font-weight:800; text-shadow:0 0 34px rgba(255,255,255,.35); }
+header h1 { font-size:clamp(2rem,9.5vw,6rem); }
+:root[data-theme="light"] h1 { text-shadow:none; }
+
+/* Drifting dot grid behind the top section */
+header { position:relative; overflow:hidden; isolation:isolate; }
+header::before { content:""; position:absolute; inset:-56px; z-index:-1; pointer-events:none;
+  background-image:radial-gradient(var(--dim) 1px, transparent 1.5px); background-size:28px 28px; opacity:.35;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 35%, #000, transparent 68%); mask-image:radial-gradient(ellipse at 50% 35%, #000, transparent 68%);
+  animation:drift 14s linear infinite; }
+@keyframes drift { to { transform:translate(28px,28px); } }
+
+/* Release facts in one row */
+.pills { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:22px; padding-inline:12px; }
+header .pills p { margin:0; padding:5px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--text); font-size:.85rem; }
+header .pills p:empty { display:none; }
+
+/* Vouch cards */
+#vouch-count { margin-bottom:14px; }
+#vouch-list .card { display:flex; flex-direction:column; gap:8px; }
+#vouch-list h3 { display:flex; align-items:center; gap:10px; overflow-wrap:anywhere; }
+#vouch-list h3::before { content:attr(data-letter); flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--text); color:var(--bg); font-size:.95rem; }
+#vouch-list .notes { color:var(--text); }
+#vouch-list .notes::before { content:"\201C"; display:block; height:.7em; font:3rem/1 Georgia, serif; color:var(--dim); }
+#vouch-list p:last-child { margin-top:auto; font-size:.8rem; }
+
 [hidden] { display:none !important; }
-@media (prefers-reduced-motion:reduce) { .fade { opacity:1; transform:none; transition:none; } }
-@media print { nav, #progress, #to-top, .tools, .actions, #report, #discord, input { display:none !important; } .fade { opacity:1; transform:none; } body { background:#fff; color:#000; } p, li, td { color:#222; } }
+@media (prefers-reduced-motion:reduce) { .fade { opacity:1; transform:none; transition:none; } header::before { animation:none; } }
+@media print { nav, #progress, #to-top, .tools, .actions, .theme-toggle, #report, #discord, input { display:none !important; } .fade { opacity:1; transform:none; } body { background:#fff; color:#000; } p, li, td { color:#222; } }

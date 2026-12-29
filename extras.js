@@ -55,9 +55,8 @@
     store.set("theme", next);
   });
   applyTheme(store.get("theme") === "light" ? "light" : "dark");
-  const tools = make("div", { className: "tools" });
-  tools.append(theme);
-  $("header").append(tools);
+  theme.className = "theme-toggle";
+  $("nav .bar")?.append(theme);
 
   // Copy buttons for folder paths.
   $$("#settings code, #help code").forEach((code) => {
