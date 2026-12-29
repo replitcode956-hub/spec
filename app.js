@@ -1,6 +1,5 @@
 const CONFIG = {
 name: "Spectral",
-tagline: "The only menu you need.",
 repo: "saltybrand/Spectral",
 features: [
 ["Movement", "Modules for how you get around."],
@@ -25,7 +24,6 @@ return node;
 
 function renderPage() {
 byId("name").textContent = CONFIG.name;
-byId("tagline").textContent = CONFIG.tagline;
 byId("source").href = repoUrl;
 byId("download").href = `${repoUrl}/releases/latest`;
 byId("features").append(...CONFIG.features.map(([title, body]) => {
@@ -166,6 +164,8 @@ const response = await fetch("/api/status");
 if (!response.ok) return;
 const settings = await response.json();
 if (settings.status) byId("status").textContent = `Status: ${settings.status}`;
+if (settings.tagline) byId("tagline").textContent = settings.tagline;
+byId("tested").textContent = settings.gameVersion ? `Tested on Gorilla Tag ${settings.gameVersion}` : "";
 byId("announcement-text").textContent = settings.announcement;
 byId("announcement").hidden = !settings.announcement;
 const link = byId("announcement-link");

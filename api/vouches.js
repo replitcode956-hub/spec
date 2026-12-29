@@ -1,6 +1,7 @@
 import { cached, json } from "../lib/http.js";
+import { readList } from "../lib/settings.js";
 
-export async function GET() {
+export async function GET(request, env) {
   const { VOUCH_CHANNEL_ID: channel } = process.env;
   // Tolerate stray spaces, quotes or a "Bot " prefix picked up while pasting.
   const token = (process.env.DISCORD_BOT_TOKEN || "").trim().replace(/^["']|["']$/g, "").replace(/^Bot\s+/i, "");
@@ -24,7 +25,10 @@ export async function GET() {
     }
     const rated = messages
       .filter((message) => !message.author.bot && /^[+-]rep\b/i.test(message.content.trim()));
-    const positive = rated.filter((message) => message.content.trim().startsWith("+"));
+    const allPositive = rated.filter((message) => message.content.trim().startsWith("+"));
+    // Vouches hidden from the admin page are identified by their timestamp.
+    const hidden = new Set((env?.STORE ? await readList(env, "hidden-vouches") : []).map((vouch) => vouch.date));
+    const positive = allPositive.filter((message) => !hidden.has(message.timestamp));
     // Only the display name, text and date leave the server: no IDs or avatars.
     const vouches = positive.slice(0, 12).map(({ author, content, timestamp }) => ({
       name: author.global_name || author.username,
@@ -33,7 +37,7 @@ export async function GET() {
     })).filter((vouch) => vouch.text);
     // "read" and "blank" show whether Discord is sending message text (Message Content Intent).
     const blank = messages.filter((message) => !message.author.bot && !message.content).length;
-    return cached({ vouches, positive: positive.length, negative: rated.length - positive.length, read: messages.length, blank, complete }, 300);
+    return cached({ vouches, positive: positive.length, negative: rated.length - allPositive.length, read: messages.length, blank, complete }, 300);
   } catch (error) {
     // Only the error type: its message could contain the token.
     return json({ error: "vouches unavailable", reason: error.name }, 502);

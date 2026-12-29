@@ -1,21 +1,16 @@
 import { json } from "../../lib/http.js";
-import { readSession } from "../../lib/session.js";
-import { isAdmin } from "../../lib/admin.js";
-import { readStored } from "../../lib/settings.js";
-
-function currentAdmin(request) {
-  try {
-    const user = readSession(request);
-    return isAdmin(user) ? user : null;
-  } catch {
-    return null;
-  }
-}
+import { currentAdmin } from "../../lib/admin.js";
+import { readList, readStored } from "../../lib/settings.js";
 
 export async function GET(request, env) {
   if (!currentAdmin(request)) return json({ error: "You are not an admin." }, 403);
   if (!env?.STORE) return json({ error: "Not set up on this host." }, 503);
-  return json(await readStored(env));
+  return json({
+    ...(await readStored(env)),
+    reports: await readList(env, "reports"),
+    hiddenVouches: await readList(env, "hidden-vouches"),
+    canPost: Boolean(process.env.ANNOUNCE_WEBHOOK_URL),
+  });
 }
 
 export async function POST(request, env) {
@@ -30,7 +25,7 @@ export async function POST(request, env) {
   } catch {
     return json({ error: "Invalid request." }, 400);
   }
-  const limits = { status: 100, announcement: 500, linkUrl: 300, linkText: 40, expires: 30 };
+  const limits = { status: 100, announcement: 500, linkUrl: 300, linkText: 40, expires: 30, tagline: 120, gameVersion: 40 };
   const next = {};
   for (const [key, limit] of Object.entries(limits)) {
     const value = data?.[key] ?? "";
@@ -44,5 +39,23 @@ export async function POST(request, env) {
   const previous = await readStored(env);
   const entry = { at: new Date().toISOString(), by: user.name, status: next.status, announcement: next.announcement };
   await env.STORE.put("site", JSON.stringify({ ...next, history: [entry, ...previous.history].slice(0, 10) }));
-  return json({ ok: true });
+  return json({ ok: true, discord: data.postToDiscord === true ? await postToDiscord(next) : "not requested" });
+}
+
+// Optional: a webhook for a public channel, saved as the ANNOUNCE_WEBHOOK_URL secret.
+async function postToDiscord({ status, announcement, linkUrl }) {
+  const webhook = process.env.ANNOUNCE_WEBHOOK_URL;
+  if (!webhook) return "not set up";
+  const content = [status && `**Status:** ${status}`, announcement, linkUrl].filter(Boolean).join("\n");
+  if (!content) return "nothing to post";
+  try {
+    const response = await fetch(webhook, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
+    });
+    return response.ok ? "posted" : "failed";
+  } catch {
+    return "failed";
+  }
 }

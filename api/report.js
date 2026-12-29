@@ -1,6 +1,6 @@
 import { json } from "../lib/http.js";
 import { readSession } from "../lib/session.js";
-import { readPublic } from "../lib/settings.js";
+import { readList, readPublic } from "../lib/settings.js";
 
 const COOLDOWN_MS = 60_000;
 // Best effort only: each server instance keeps its own map.
@@ -54,6 +54,14 @@ export async function POST(request, env) {
   } catch {
     lastSent.delete(address);
     return json({ error: "Could not send. Try again later." }, 502);
+  }
+  // Keep a copy for the admin inbox. The report is already sent, so a storage error is ignored.
+  if (env?.STORE) {
+    try {
+      const reports = await readList(env, "reports");
+      const entry = { id: crypto.randomUUID(), at: new Date().toISOString(), kind, name: user?.name || "Anonymous", message };
+      await env.STORE.put("reports", JSON.stringify([entry, ...reports].slice(0, 50)));
+    } catch { /* inbox copy only */ }
   }
   return json({ ok: true });
 }

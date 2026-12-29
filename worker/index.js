@@ -4,6 +4,7 @@ import * as releases from "../api/releases.js";
 import * as vouches from "../api/vouches.js";
 import * as status from "../api/status.js";
 import * as adminSettings from "../api/admin/settings.js";
+import * as adminActions from "../api/admin/actions.js";
 import * as adminMe from "../api/admin/me.js";
 import adminPage from "../lib/admin-page.js";
 import { isAdmin } from "../lib/admin.js";
@@ -19,6 +20,7 @@ const routes = {
   "/api/vouches": vouches,
   "/api/status": status,
   "/api/admin/me": adminMe,
+  "/api/admin/actions": adminActions,
   "/api/admin/settings": adminSettings,
   "/api/release": release,
   "/api/releases": releases,
@@ -63,7 +65,7 @@ export default {
     const key = new Request(origin + pathname);
     const hit = await caches.default.match(key);
     if (hit) return hit;
-    const response = await handler(incoming);
+    const response = await handler(incoming, env);
     if (response.ok) ctx.waitUntil(caches.default.put(key, response.clone()));
     return response;
   },
