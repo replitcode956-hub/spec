@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/admin", "destination": "https://spec.ladder71963.workers.dev/admin", "permanent": false },
+    { "source": "/admin/", "destination": "https://spec.ladder71963.workers.dev/admin", "permanent": false }
+  ]
+}
