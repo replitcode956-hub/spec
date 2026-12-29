@@ -43,7 +43,7 @@
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // Light and dark theme, and a button to share the site.
+  // Light and dark theme.
   const theme = make("button", { type: "button" });
   const applyTheme = (value) => {
     document.documentElement.dataset.theme = value;
@@ -56,7 +56,7 @@
   });
   applyTheme(store.get("theme") === "light" ? "light" : "dark");
   const tools = make("div", { className: "tools" });
-  tools.append(theme, copyButton("Copy site link", () => location.origin + "/"));
+  tools.append(theme);
   $("header").append(tools);
 
   // Copy buttons for folder paths.
@@ -116,7 +116,7 @@
   $("#report-form").addEventListener("reset", () => { store.set("draft", ""); setTimeout(update); });
   }
 
-  // Details of the latest file: date, size and SHA-256.
+  // Details of the latest file: name, size and date.
   async function fileDetails() {
     const card = $("#file-info");
     if (!card) return;
@@ -130,12 +130,6 @@
     if (release.published_at) parts.push(`released ${new Date(release.published_at).toLocaleDateString(undefined, { dateStyle: "medium" })}`);
     const info = make("p", { className: "small", textContent: parts.join(" · ") });
     card.replaceChildren(info);
-    const hash = dll.digest?.startsWith("sha256:") ? dll.digest.slice(7) : "";
-    if (hash) {
-      const line = make("p", { className: "small" });
-      line.append("SHA-256: ", make("code", { textContent: hash }), copyButton("Copy", () => hash));
-      info.after(line);
-    }
   }
   fileDetails().catch(() => {});
 

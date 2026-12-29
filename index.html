@@ -69,11 +69,12 @@ button { cursor:pointer; }
 .rep:not([hidden]) { display:flex; gap:14px; margin-bottom:16px; }
 .rep .card { flex:1; text-align:center; }
 .rep strong { font-size:2.6rem; line-height:1.2; }
+.banner { padding:12px 20px; text-align:center; font-weight:700; background:var(--text); color:var(--bg); }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
-<meta name="description" content="Spectral, a mod menu for Gorilla Tag modded lobbies.">
+<meta name="description" content="Spectral, a mod menu for Gorilla Tag.">
 <meta property="og:title" content="Spectral">
-<meta property="og:description" content="A mod menu for Gorilla Tag modded lobbies.">
+<meta property="og:description" content="A mod menu for Gorilla Tag.">
 <meta property="og:url" content="https://spec.ladder71963.workers.dev/">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -81,6 +82,7 @@ button { cursor:pointer; }
 <script src="/extras.js" defer></script>
 </head>
 <body>
+<p id="announcement" class="notes banner" role="status" hidden></p>
 <nav><div class="bar">
 <a class="brand" href="#top">SPECTRAL</a>
 <a href="/info/">Menu info</a><a href="#vouches">Vouches</a><a href="#discord">Discord</a><a href="#report">Report</a>
@@ -94,13 +96,11 @@ button { cursor:pointer; }
 <p>A BepInEx plugin written in C#, for PC and PC VR.</p>
 <div class="actions">
 <a class="btn primary" id="download" href="https://github.com/saltybrand/Spectral/releases/latest">Download</a>
-<a class="btn" href="/info/">Menu info</a>
 <a class="btn" id="source" href="https://github.com/saltybrand/Spectral">View on GitHub</a>
 </div>
 <p id="version"></p>
 <p id="downloads"></p>
 <p class="status" id="status"></p>
-<p id="announcement" class="notes" hidden></p>
 </header>
 
 <section id="vouches">
