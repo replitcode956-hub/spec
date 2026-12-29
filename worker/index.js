@@ -4,6 +4,9 @@ import * as releases from "../api/releases.js";
 import * as vouches from "../api/vouches.js";
 import * as status from "../api/status.js";
 import * as adminMe from "../api/admin/me.js";
+import adminPage from "../lib/admin-page.js";
+import { isAdmin } from "../lib/admin.js";
+import { readSession, redirect } from "../lib/session.js";
 import * as discord from "../api/discord.js";
 import * as report from "../api/report.js";
 import * as login from "../api/auth/login.js";
@@ -26,9 +29,21 @@ const routes = {
 };
 const cacheable = new Set(["/api/vouches", "/api/release", "/api/releases", "/api/discord"]);
 
+// Visitors must log in, and anyone who is not an admin gets the ordinary 404 page.
+function admin(request, env, origin) {
+  let user = null;
+  try { user = readSession(request); } catch { /* login not configured */ }
+  if (!user) return redirect("/api/auth/login?next=admin");
+  if (!isAdmin(user)) return env.ASSETS.fetch(new Request(`${origin}/not-found`));
+  return new Response(adminPage, {
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" },
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const { pathname, origin } = new URL(request.url);
+    if (pathname === "/admin" || pathname === "/admin/") return admin(request, env, origin);
     const route = Object.hasOwn(routes, pathname) ? routes[pathname] : null;
     if (!route) {
       return pathname.startsWith("/api/") ? new Response("Not found", { status: 404 }) : env.ASSETS.fetch(request);

@@ -71,6 +71,14 @@ button { cursor:pointer; }
 .rep strong { font-size:2.6rem; line-height:1.2; }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
+<meta name="description" content="Spectral, a mod menu for Gorilla Tag modded lobbies.">
+<meta property="og:title" content="Spectral">
+<meta property="og:description" content="A mod menu for Gorilla Tag modded lobbies.">
+<meta property="og:url" content="https://spec.ladder71963.workers.dev/">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/extras.css">
+<script src="/extras.js" defer></script>
 </head>
 <body>
 <nav><div class="bar">
@@ -198,14 +206,14 @@ button { cursor:pointer; }
 <li>Close Gorilla Tag.</li>
 <li>In Steam, right-click <strong>Gorilla Tag &gt; Manage &gt; Browse local files</strong>.</li>
 <li>If needed, <a href="https://docs.bepinex.dev/articles/user_guide/installation/index.html">install BepInEx 5</a>, launch the game once, then close it.</li>
-<li>Download <code>Spectral.Menu.dll</code>.</li>
+<li>Download the Spectral <code>.dll</code> with the Download button.</li>
 <li>Remove any older Spectral DLL, then put the new one in <code>BepInEx\plugins</code>.</li>
 <li>Launch Gorilla Tag and join a lobby.</li>
 </ol>
 <pre><code>Gorilla Tag/
   BepInEx/
     plugins/
-      Spectral.Menu.dll</code></pre>
+      SpectralV9-2-1.dll   (name changes with each version)</code></pre>
 </section>
 
 <section id="settings">
@@ -215,6 +223,21 @@ button { cursor:pointer; }
 <div class="card"><h3>Configuration file</h3><p><code>BepInEx\config\org.menu.spectral.mainmenu.cfg</code></p></div>
 <div class="card"><h3>What gets sent</h3><p>The menu fetches remote configuration and sends heartbeats with a generated session ID, the menu version and the names of modules used. The API address is set by <code>BaseUrl</code> under <code>[API]</code>. Updates come from GitHub.</p></div>
 </div>
+</section>
+
+<section id="faq">
+<h2>FAQ</h2>
+<input type="search" id="faq-search" placeholder="Search questions (press /)" aria-label="Search questions">
+<div id="faq-list">
+<details><summary>Does Spectral work on a standalone Quest?</summary><p>No. It needs the Windows PC version of Gorilla Tag, on PC or PC VR.</p></details>
+<details><summary>What do I need before installing?</summary><p>The Windows PC version of Gorilla Tag and a compatible BepInEx 5 installation.</p></details>
+<details><summary>Where does the DLL go?</summary><p>In your Gorilla Tag folder, under BepInEx\plugins.</p></details>
+<details><summary>How do I update?</summary><p>Close the game, remove the old Spectral DLL from BepInEx\plugins and add the new one.</p></details>
+<details><summary>How do I open the menu?</summary><p>Hold the left secondary button, or Q on a keyboard. F6 shows the desktop interface.</p></details>
+<details><summary>Where are my settings saved?</summary><p>In the Spectral Menu\Spectral_Preferences folder inside your Gorilla Tag folder.</p></details>
+<details><summary>How do I report a problem?</summary><p>Use the report form on this page or ask in our Discord.</p></details>
+</div>
+<p id="faq-empty" hidden>No matching questions.</p>
 </section>
 
 <section id="help">

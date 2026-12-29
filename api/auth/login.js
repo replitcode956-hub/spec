@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { cookie, redirect } from "../../lib/session.js";
 import { json } from "../../lib/http.js";
 
-export function GET() {
+export function GET(request) {
   const { DISCORD_CLIENT_ID, SITE_URL } = process.env;
   if (!DISCORD_CLIENT_ID || !SITE_URL) return json({ error: "Login is not set up yet." }, 503);
   const state = randomBytes(24).toString("base64url");
@@ -14,5 +14,7 @@ export function GET() {
     scope: "identify",
     state,
   });
-  return redirect(url.href, [cookie("oauth_state", state, 600)]);
+  // Only a fixed value is accepted, so login cannot redirect off this site.
+  const next = request && new URL(request.url).searchParams.get("next") === "admin" ? "admin" : "";
+  return redirect(url.href, [cookie("oauth_state", state, 600), cookie("next", next, next ? 600 : 0)]);
 }

@@ -36,7 +36,8 @@ export async function GET(request) {
     const { id, username, global_name, avatar } = await userResponse.json();
 
     const session = createSession({ id, name: global_name || username, avatar }, WEEK);
-    return redirect("/", [clearState, cookie("session", session, WEEK)]);
+    const target = readCookie(request, "next") === "admin" ? "/admin" : "/";
+    return redirect(target, [clearState, cookie("next", "", 0), cookie("session", session, WEEK)]);
   } catch {
     return redirect("/", [clearState]);
   }
