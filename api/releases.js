@@ -1,14 +1,9 @@
 import { cached, json } from "../lib/http.js";
+import { getReleases } from "../lib/github.js";
 
-const REPO = "saltybrand/Spectral";
-
-export async function GET() {
-  const headers = { accept: "application/vnd.github+json", "user-agent": "spectral-site" };
-  if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+export async function GET(request, env) {
   try {
-    const response = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`, { headers });
-    if (!response.ok) return json({ error: "releases unavailable" }, 502);
-    const published = (await response.json()).filter((release) => !release.draft && !release.prerelease);
+    const published = await getReleases(env);
     const downloads = published
       .flatMap((release) => release.assets)
       .filter((asset) => asset.name.endsWith(".dll"))

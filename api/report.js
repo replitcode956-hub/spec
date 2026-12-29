@@ -11,7 +11,7 @@ const inFlight = new Set();
 const lastSent = new Map();
 
 export async function POST(request, env) {
-  const open = await readPublic(env).then((settings) => settings.showReport, () => true);
+  const open = await readPublic(env).then((settings) => settings.showReport && !settings.maintenance, () => true);
   if (!open) return json({ error: "Reports are closed right now." }, 403);
 
   const webhook = process.env.DISCORD_WEBHOOK_URL;

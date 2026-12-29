@@ -1,14 +1,11 @@
 import { cached, json } from "../lib/http.js";
+import { getReleases } from "../lib/github.js";
 
-const REPO = "saltybrand/Spectral";
-
-export async function GET() {
-  const headers = { accept: "application/vnd.github+json", "user-agent": "spectral-site" };
-  if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+export async function GET(request, env) {
   try {
-    const response = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers });
-    if (!response.ok) return json({ error: "release unavailable" }, 502);
-    const { tag_name, body, published_at, assets } = await response.json();
+    const [latest] = await getReleases(env);
+    if (!latest) return json({ error: "release unavailable" }, 502);
+    const { tag_name, body, published_at, assets } = latest;
     return cached({
       tag_name,
       body,

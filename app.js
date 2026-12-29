@@ -177,14 +177,13 @@ showVouches();
 }
 }
 
-async function renderStatus() {
-byId("status").textContent = STATUS;
-try {
-const response = await fetch("/api/status");
-if (!response.ok) return;
-const settings = await response.json();
-if (settings.status) byId("status").textContent = `Status: ${settings.status}`;
-if (settings.tagline) byId("tagline").textContent = settings.tagline;
+let defaultTagline = null;
+
+function applySettings(settings) {
+defaultTagline ??= byId("tagline").textContent;
+const status = settings.status ? `Status: ${settings.status}` : STATUS;
+byId("status").textContent = settings.pauseDownload ? `${status} · Downloads are paused` : status;
+byId("tagline").textContent = settings.tagline || defaultTagline;
 byId("tested").textContent = settings.gameVersion ? `Tested on Gorilla Tag ${settings.gameVersion}` : "";
 byId("announcement-text").textContent = settings.announcement;
 byId("announcement").hidden = !settings.announcement;
@@ -195,19 +194,16 @@ link.href = settings.linkUrl;
 link.textContent = settings.linkText || "Read more";
 }
 const hide = [];
-if (settings.pauseDownload) {
-hide.push("#download");
-byId("status").textContent += " · Downloads are paused";
-}
+if (settings.pauseDownload) hide.push("#download");
 if (settings.showVouches === false) hide.push("#vouches", 'nav a[href="#vouches"]');
 if (settings.showReport === false) hide.push("#report", 'nav a[href="#report"]');
-if (hide.length) {
-const style = document.createElement("style");
-style.textContent = `${hide.join(",")} { display:none !important; }`;
+let style = document.getElementById("switches");
+if (!style) {
+style = document.createElement("style");
+style.id = "switches";
 document.head.append(style);
 }
-} catch {
-}
+style.textContent = hide.length ? `${hide.join(",")} { display:none !important; }` : "";
 }
 
 async function renderAccount() {
@@ -258,7 +254,8 @@ byId("report-status").textContent = "Only letters, numbers, spaces and , . / ? !
 });
 renderAccount();
 renderHistory();
-renderStatus();
+byId("status").textContent = STATUS;
+document.addEventListener("site-settings", (event) => applySettings(event.detail));
 renderVouches();
 setInterval(renderVouches, REFRESH_MS);
 setInterval(rotateVouches, ROTATE_MS);

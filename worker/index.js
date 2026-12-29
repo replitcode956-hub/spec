@@ -6,6 +6,8 @@ import * as adminSettings from "../lib/admin-api/settings.js";
 import * as adminActions from "../lib/admin-api/actions.js";
 import * as adminMe from "../lib/admin-api/me.js";
 import adminPage from "../lib/admin-page.js";
+import { maintenancePage } from "../lib/maintenance-page.js";
+import { readPublic } from "../lib/settings.js";
 import { isAdmin } from "../lib/admin.js";
 import { readSession, redirect } from "../lib/session.js";
 import { HEADERS, policy } from "../lib/security.js";
@@ -35,7 +37,7 @@ const cacheable = new Set(["/api/vouches", "/api/release", "/api/releases", "/ap
 
 function admin(request, env, origin) {
   let user = null;
-  try { user = readSession(request); } catch {  }
+  try { user = readSession(request); } catch {}
   if (!user) return redirect("/api/auth/login?next=admin");
   if (!isAdmin(user)) return env.ASSETS.fetch(new Request(`${origin}/not-found`));
   const nonce = crypto.randomUUID().replaceAll("-", "");
@@ -45,6 +47,22 @@ function admin(request, env, origin) {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
       "content-security-policy": policy(`'nonce-${nonce}'`),
+    },
+  });
+}
+
+async function shutdownPage(request, env) {
+  const settings = await readPublic(env).catch(() => null);
+  if (!settings?.maintenance) return null;
+  try { if (isAdmin(readSession(request))) return null; } catch {}
+  return new Response(maintenancePage(settings.maintenanceMessage), {
+    status: 503,
+    headers: {
+      ...HEADERS,
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "retry-after": "60",
+      "content-security-policy": policy(),
     },
   });
 }
@@ -68,7 +86,8 @@ async function handle(request, env, ctx) {
   if (pathname === "/admin" || pathname === "/admin/") return admin(request, env, origin);
   const route = Object.hasOwn(routes, pathname) ? routes[pathname] : null;
   if (!route) {
-    return pathname.startsWith("/api/") ? new Response("Not found", { status: 404 }) : env.ASSETS.fetch(request);
+    if (pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+    return (await shutdownPage(request, env)) || env.ASSETS.fetch(request);
   }
   const handler = route[request.method];
   if (!handler) return new Response("Method not allowed", { status: 405 });
