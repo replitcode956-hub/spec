@@ -3,8 +3,20 @@ import { readSession } from "../lib/session.js";
 import { isAdmin } from "../lib/admin.js";
 
 // Stored in Cloudflare KV (binding STORE). Hosts without it report that it is not set up.
+// Hosts without the storage (Vercel) show what was saved on the Cloudflare site.
+const SOURCE = "https://spec.ladder71963.workers.dev/api/status";
+
 export async function GET(request, env) {
-  if (!env?.STORE) return json({ error: "Not set up on this host." }, 503);
+  if (!env?.STORE) {
+    try {
+      const response = await fetch(SOURCE);
+      if (!response.ok) throw new Error();
+      const { status, announcement } = await response.json();
+      return json({ status, announcement });
+    } catch {
+      return json({ error: "Status unavailable." }, 502);
+    }
+  }
   return json((await env.STORE.get("site", "json")) || { status: "", announcement: "" });
 }
 
