@@ -3,6 +3,7 @@ import * as release from "../api/release.js";
 import * as releases from "../api/releases.js";
 import * as vouches from "../api/vouches.js";
 import * as status from "../api/status.js";
+import * as adminSettings from "../api/admin/settings.js";
 import * as adminMe from "../api/admin/me.js";
 import adminPage from "../lib/admin-page.js";
 import { isAdmin } from "../lib/admin.js";
@@ -18,6 +19,7 @@ const routes = {
   "/api/vouches": vouches,
   "/api/status": status,
   "/api/admin/me": adminMe,
+  "/api/admin/settings": adminSettings,
   "/api/release": release,
   "/api/releases": releases,
   "/api/discord": discord,

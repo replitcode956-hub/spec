@@ -1,11 +1,16 @@
 import { json } from "../lib/http.js";
 import { readSession } from "../lib/session.js";
+import { readPublic } from "../lib/settings.js";
 
 const COOLDOWN_MS = 60_000;
 // Best effort only: each server instance keeps its own map.
 const lastSent = new Map();
 
-export async function POST(request) {
+export async function POST(request, env) {
+  // Admins can close the form. If the setting cannot be read, the form stays open.
+  const open = await readPublic(env).then((settings) => settings.showReport, () => true);
+  if (!open) return json({ error: "Reports are closed right now." }, 403);
+
   const webhook = process.env.DISCORD_WEBHOOK_URL;
   if (!webhook) return json({ error: "Reports are not set up yet." }, 503);
 

@@ -69,7 +69,11 @@ button { cursor:pointer; }
 .rep:not([hidden]) { display:flex; gap:14px; margin-bottom:16px; }
 .rep .card { flex:1; text-align:center; }
 .rep strong { font-size:2.6rem; line-height:1.2; }
-.banner { padding:12px 20px; text-align:center; font-weight:700; background:var(--text); color:var(--bg); }
+.banner { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:center; max-width:940px; margin:14px auto; padding:14px 20px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+.banner .tag { font-size:.75rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--text); border:1px solid var(--text); border-radius:999px; padding:2px 10px; }
+.banner .words { color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
+.banner .btn { padding:6px 16px; font-size:.85rem; }
+@media (max-width:980px) { .banner { margin-inline:20px; } }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
 <meta name="description" content="Spectral, a mod menu for Gorilla Tag.">
@@ -82,7 +86,7 @@ button { cursor:pointer; }
 <script src="/extras.js" defer></script>
 </head>
 <body>
-<p id="announcement" class="notes banner" role="status" hidden></p>
+<div id="announcement" class="banner" role="status" hidden><span class="tag">News</span><span class="words" id="announcement-text"></span><a class="btn" id="announcement-link" target="_blank" rel="noopener noreferrer" hidden></a></div>
 <nav><div class="bar">
 <a class="brand" href="#top">SPECTRAL</a>
 <a href="/info/">Menu info</a><a href="#vouches">Vouches</a><a href="#discord">Discord</a><a href="#report">Report</a>

@@ -164,12 +164,31 @@ byId("status").textContent = STATUS;
 try {
 const response = await fetch("/api/status");
 if (!response.ok) return;
-const { status, announcement } = await response.json();
-if (status) byId("status").textContent = `Status: ${status}`;
-byId("announcement").textContent = announcement;
-byId("announcement").hidden = !announcement;
+const settings = await response.json();
+if (settings.status) byId("status").textContent = `Status: ${settings.status}`;
+byId("announcement-text").textContent = settings.announcement;
+byId("announcement").hidden = !settings.announcement;
+const link = byId("announcement-link");
+link.hidden = !settings.linkUrl;
+if (settings.linkUrl) {
+link.href = settings.linkUrl;
+link.textContent = settings.linkText || "Read more";
+}
+// Switches from the admin page. A stylesheet rule keeps later scripts from undoing them.
+const hide = [];
+if (settings.pauseDownload) {
+hide.push("#download");
+byId("status").textContent += " · Downloads are paused";
+}
+if (settings.showVouches === false) hide.push("#vouches", 'nav a[href="#vouches"]');
+if (settings.showReport === false) hide.push("#report", 'nav a[href="#report"]');
+if (hide.length) {
+const style = document.createElement("style");
+style.textContent = `${hide.join(",")} { display:none !important; }`;
+document.head.append(style);
+}
 } catch {
-// Keep the default status.
+// Keep the defaults.
 }
 }
 
