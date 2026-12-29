@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Docs · Spectral</title>
+<meta name="description" content="How to install BepInEx and the Spectral menu, and fix common problems.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root { --bg:#000; --card:#0c0c0c; --line:#2a2a2a; --text:#fff; --dim:#a8a8a8; }
+* { box-sizing:border-box; margin:0; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--text); font:16px/1.65 system-ui,sans-serif; }
+main, .bar { max-width:980px; margin:auto; padding-inline:20px; }
+a { color:var(--text); }
+p, li, td { color:var(--dim); }
+nav { position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--line); }
+.bar { display:flex; flex-wrap:wrap; gap:6px 22px; align-items:center; padding-block:14px; }
+.bar a { text-decoration:none; font-size:.9rem; color:var(--dim); }
+.bar a:hover { color:var(--text); }
+.bar .brand { margin-right:auto; color:var(--text); font-weight:800; letter-spacing:4px; }
+header { text-align:center; padding:96px 0 72px; border-bottom:1px solid var(--line);
+  background:radial-gradient(ellipse at 50% 0, #222, transparent 70%); }
+h1 { font-size:clamp(2.4rem,8vw,4rem); line-height:1; letter-spacing:.04em; text-transform:uppercase; }
+header p { margin-top:16px; font-size:1.1rem; }
+.actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:32px 0 8px; }
+.btn { padding:13px 28px; border:1px solid var(--text); border-radius:999px; text-decoration:none; font-weight:700; }
+.btn.primary { background:var(--text); color:var(--bg); }
+.btn:hover { background:var(--text); color:var(--bg); }
+.btn.primary:hover { background:var(--bg); color:var(--text); }
+#version { font-size:.85rem; }
+section { padding-top:72px; scroll-margin-top:40px; }
+h2 { font-size:1.7rem; margin-bottom:20px; }
+h3 { font-size:1.05rem; }
+.grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); }
+.card, .log-section, details { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+.card:hover, details:hover { border-color:var(--text); }
+.highlights { margin-top:14px; }
+table { width:100%; border-collapse:collapse; }
+td { padding:14px 8px; border-bottom:1px solid var(--line); }
+td:last-child { text-align:right; }
+kbd, code { border:1px solid var(--line); border-radius:6px; padding:2px 8px; color:var(--text); overflow-wrap:anywhere; }
+pre { margin-top:20px; padding:20px; border:1px solid var(--line); border-radius:14px; overflow-x:auto; }
+pre code { border:0; padding:0; }
+ol { padding-left:22px; }
+li { margin-bottom:8px; }
+.log-section { margin-bottom:14px; }
+.log-category { display:block; margin-bottom:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; font-size:.85rem; }
+.log-list { columns:3 220px; padding-left:18px; }
+.log-list li { break-inside:avoid; font-size:.93rem; }
+details { margin-bottom:10px; padding-block:14px; }
+summary { cursor:pointer; font-weight:600; }
+details p { margin-top:10px; }
+footer { margin-top:80px; padding:28px 0; border-top:1px solid var(--line); text-align:center; font-size:.85rem; }
+:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
+.invite { display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
+.invite-icon { width:64px; height:64px; border-radius:18px; border:1px solid var(--line); display:grid; place-items:center; font-weight:800; font-size:1.5rem; overflow:hidden; filter:grayscale(1); }
+.invite-icon img { width:100%; height:100%; }
+.invite-text { flex:1; min-width:180px; }
+#account:not([hidden]) { display:flex; gap:8px; align-items:center; font-size:.9rem; }
+#avatar { border-radius:50%; }
+button, select, textarea { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+button { cursor:pointer; }
+#report-form { display:grid; gap:12px; }
+#report-form textarea { resize:vertical; }
+#report-form .btn { justify-self:start; border-color:var(--text); }
+.trap { position:absolute; left:-9999px; }
+.status { display:inline-block; margin-top:14px; padding:6px 16px; border:1px solid var(--line); border-radius:999px; color:var(--text); font-size:.9rem; }
+.notes { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+<link rel="stylesheet" href="/extras.css">
+<script src="/extras.js" defer></script>
+</head>
+<body>
+<nav><div class="bar"><a class="brand" href="/">SPECTRAL</a><a href="/">Home</a><a href="#bepinex">BepInEx</a><a href="#install">Menu</a><a href="#help">Common issues</a><a href="/info/">Menu info</a></div></nav>
+<main id="top">
+<header>
+<h1>Docs</h1>
+<p>Install BepInEx, add the menu and fix common problems.</p>
+<p>Modding can get your account reported or banned. Use it at your own risk.</p>
+</header>
+
+<section id="bepinex">
+<h2>1. Install BepInEx 5</h2>
+<div class="card">
+<ol>
+<li>Close Gorilla Tag. You need the Windows PC version on Steam or the Meta PC app, not a standalone Quest.</li>
+<li>Open the <a href="https://github.com/BepInEx/BepInEx/releases">BepInEx releases page</a> and download the newest version 5 file named <code>BepInEx_win_x64_5.x.x.zip</code>. Do not pick version 6.</li>
+<li>Open your game folder. In Steam: right-click Gorilla Tag, then Manage, then Browse local files.</li>
+<li>Extract everything from the zip into that folder, so <code>winhttp.dll</code> sits beside <code>Gorilla Tag.exe</code>.</li>
+<li>Launch the game once, then close it. <code>BepInEx\LogOutput.log</code> should now exist.</li>
+</ol>
+<p><a href="https://docs.bepinex.dev/articles/user_guide/installation/index.html">Official BepInEx install guide</a></p>
+</div>
+</section>
+
+<section id="install">
+<h2>2. Install the menu</h2>
+<div class="card">
+<ol>
+<li>Download the Spectral <code>.dll</code> from the <a href="https://github.com/saltybrand/Spectral/releases/latest">latest release</a>.</li>
+<li>Remove any older Spectral DLL from <code>BepInEx\plugins</code>.</li>
+<li>Put the new DLL in <code>BepInEx\plugins</code>.</li>
+<li>Launch Gorilla Tag and join a lobby.</li>
+<li>Open the menu with the left secondary button (Y) or Q. Press F6 for the desktop interface.</li>
+</ol>
+</div>
+<pre><code>Gorilla Tag/
+  Gorilla Tag.exe
+  winhttp.dll
+  BepInEx/
+    LogOutput.log
+    plugins/
+      SpectralV9-2-1.dll   (name changes with each version)</code></pre>
+</section>
+
+<section id="help">
+<h2>Common issues</h2>
+<input type="search" id="faq-search" placeholder="Search issues (press /)" aria-label="Search issues">
+<div id="faq-list">
+<details><summary>There is no LogOutput.log file</summary><p>BepInEx is not loading. Check that <code>winhttp.dll</code> and the <code>BepInEx</code> folder sit directly beside <code>Gorilla Tag.exe</code>, not inside an extra folder from the zip. Make sure you downloaded the Windows x64 build of BepInEx 5.</p></details>
+<details><summary>There is no plugins folder</summary><p>Run the game once after installing BepInEx, then close it. If the folder is still missing, create <code>BepInEx\plugins</code> yourself.</p></details>
+<details><summary>The menu does not appear</summary><p>Press F6, or hold the left secondary button (Y). Check that the DLL is in <code>BepInEx\plugins</code>.</p></details>
+<details><summary>The log shows the plugin failed to load</summary><p>Open <code>BepInEx\LogOutput.log</code> and search for Spectral. Download the latest release again. If Windows marked the file as blocked, right-click the DLL, choose Properties, tick Unblock and press OK.</p></details>
+<details><summary>I see two menus or things act strangely</summary><p>Close the game and delete older Spectral DLLs so only one is left.</p></details>
+<details><summary>It stopped working after a game update</summary><p>Check the status on the front page and wait for a new release.</p></details>
+<details><summary>My antivirus flags a file</summary><p>Do not turn your antivirus off. Delete the file, download it again only from the links on this page or from GitHub, and ask in our Discord if it is flagged again.</p></details>
+<details><summary>I play on a standalone Quest</summary><p>Spectral only works with the Windows PC version of Gorilla Tag, on PC or PC VR.</p></details>
+</div>
+<p id="faq-empty" hidden>Nothing matches. Ask in our <a href="https://discord.gg/mistt">Discord</a>.</p>
+</section>
+
+<footer><p><a href="/privacy">Privacy</a></p><p>Not affiliated with Another Axiom.</p></footer>
+</main>
+</body>
+</html>

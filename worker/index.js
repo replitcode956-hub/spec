@@ -9,6 +9,7 @@ import * as adminMe from "../api/admin/me.js";
 import adminPage from "../lib/admin-page.js";
 import { isAdmin } from "../lib/admin.js";
 import { readSession, redirect } from "../lib/session.js";
+import { HEADERS, policy } from "../lib/security.js";
 import * as discord from "../api/discord.js";
 import * as report from "../api/report.js";
 import * as login from "../api/auth/login.js";
@@ -39,34 +40,53 @@ function admin(request, env, origin) {
   try { user = readSession(request); } catch { /* login not configured */ }
   if (!user) return redirect("/api/auth/login?next=admin");
   if (!isAdmin(user)) return env.ASSETS.fetch(new Request(`${origin}/not-found`));
-  return new Response(adminPage, {
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" },
+  // The nonce lets this page's own script run and nothing injected.
+  const nonce = crypto.randomUUID().replaceAll("-", "");
+  return new Response(adminPage.replace("<script>", `<script nonce="${nonce}">`), {
+    headers: {
+      ...HEADERS,
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "content-security-policy": policy(`'nonce-${nonce}'`),
+    },
   });
+}
+
+function secured(response) {
+  const copy = new Response(response.body, response);
+  for (const [name, value] of Object.entries(HEADERS)) copy.headers.set(name, value);
+  return copy;
 }
 
 export default {
   async fetch(request, env, ctx) {
-    const { pathname, origin } = new URL(request.url);
-    if (pathname === "/admin" || pathname === "/admin/") return admin(request, env, origin);
-    const route = Object.hasOwn(routes, pathname) ? routes[pathname] : null;
-    if (!route) {
-      return pathname.startsWith("/api/") ? new Response("Not found", { status: 404 }) : env.ASSETS.fetch(request);
-    }
-    const handler = route[request.method];
-    if (!handler) return new Response("Method not allowed", { status: 405 });
-
-    // Cloudflare supplies the visitor address here; do not trust a client-sent header.
-    const headers = new Headers(request.headers);
-    headers.set("x-forwarded-for", request.headers.get("cf-connecting-ip") || "unknown");
-    const incoming = new Request(request, { headers });
-
-    if (request.method !== "GET" || !cacheable.has(pathname)) return handler(incoming, env);
-
-    const key = new Request(origin + pathname);
-    const hit = await caches.default.match(key);
-    if (hit) return hit;
-    const response = await handler(incoming, env);
-    if (response.ok) ctx.waitUntil(caches.default.put(key, response.clone()));
-    return response;
+    const response = await handle(request, env, ctx);
+    const { pathname } = new URL(request.url);
+    return pathname.startsWith("/api/") ? secured(response) : response;
   },
 };
+
+async function handle(request, env, ctx) {
+  const { pathname, origin } = new URL(request.url);
+  if (pathname === "/admin" || pathname === "/admin/") return admin(request, env, origin);
+  const route = Object.hasOwn(routes, pathname) ? routes[pathname] : null;
+  if (!route) {
+    return pathname.startsWith("/api/") ? new Response("Not found", { status: 404 }) : env.ASSETS.fetch(request);
+  }
+  const handler = route[request.method];
+  if (!handler) return new Response("Method not allowed", { status: 405 });
+
+  // Cloudflare supplies the visitor address here; do not trust a client-sent header.
+  const headers = new Headers(request.headers);
+  headers.set("x-forwarded-for", request.headers.get("cf-connecting-ip") || "unknown");
+  const incoming = new Request(request, { headers });
+
+  if (request.method !== "GET" || !cacheable.has(pathname)) return handler(incoming, env);
+
+  const key = new Request(origin + pathname);
+  const hit = await caches.default.match(key);
+  if (hit) return hit;
+  const response = await handler(incoming, env);
+  if (response.ok) ctx.waitUntil(caches.default.put(key, response.clone()));
+  return response;
+}

@@ -89,7 +89,7 @@ button { cursor:pointer; }
 <div id="announcement" class="banner" role="status" hidden><span class="tag">News</span><span class="words" id="announcement-text"></span><a class="btn" id="announcement-link" target="_blank" rel="noopener noreferrer" hidden></a></div>
 <nav><div class="bar">
 <a class="brand" href="#top">SPECTRAL</a>
-<a href="/info/">Menu info</a><a href="#vouches">Vouches</a><a href="#discord">Discord</a><a href="#report">Report</a>
+<a href="/docs/">Docs</a><a href="/info/">Menu info</a><a href="#vouches">Vouches</a><a href="#discord">Discord</a><a href="#report">Report</a>
 <a id="login" href="/api/auth/login">Log in</a>
 <form id="account" method="post" action="/api/auth/logout" hidden><img id="avatar" alt="" width="24" height="24"><span id="username"></span><button>Log out</button></form>
 </div></nav>
@@ -144,7 +144,8 @@ button { cursor:pointer; }
 <label for="message">Message</label>
 <textarea id="message" name="message" rows="5" minlength="10" maxlength="1500" required></textarea>
 <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<p>Sent to the Spectral team on Discord. If you are logged in, your Discord name is included.</p>
+<p>Letters, numbers, spaces and , . / ? ! only. No bad language.</p>
+<p>Sent to the Spectral team on Discord. Without an account you can send one report. Log in with Discord to send more; your name is included.</p>
 <button class="btn" type="submit">Send</button>
 <p id="report-status" role="status"></p>
 </form>

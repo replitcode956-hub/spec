@@ -233,6 +233,14 @@ button.disabled = false;
 }
 
 byId("report-form").addEventListener("submit", sendReport);
+// Drop characters the server would refuse, turning curly quotes and the rest into nothing.
+byId("message").addEventListener("input", (event) => {
+const clean = event.target.value.replace(/[^A-Za-z0-9 \r\n,./?!]/g, "");
+if (clean !== event.target.value) {
+event.target.value = clean;
+byId("report-status").textContent = "Only letters, numbers, spaces and , . / ? ! are allowed.";
+}
+});
 renderAccount();
 renderHistory();
 renderStatus();
