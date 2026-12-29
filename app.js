@@ -24,7 +24,6 @@ return node;
 }
 
 function renderPage() {
-document.title = CONFIG.name;
 byId("name").textContent = CONFIG.name;
 byId("tagline").textContent = CONFIG.tagline;
 byId("source").href = repoUrl;
