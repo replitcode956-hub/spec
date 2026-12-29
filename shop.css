@@ -1,0 +1,20 @@
+.price .amount { font-size:3rem; font-weight:800; color:var(--text); line-height:1.1; }
+.price .amount span { font-size:1rem; color:var(--dim); }
+.price ul { padding-left:20px; margin-top:12px; }
+.actions.left { justify-content:flex-start; margin:18px 0 8px; }
+.big { font-size:1.5rem; font-weight:800; color:var(--text); }
+.chat { height:420px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:16px; margin-bottom:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+.msg { max-width:80%; align-self:flex-start; padding:10px 14px; border:1px solid var(--line); border-radius:14px; background:var(--bg); }
+.msg.mine { align-self:flex-end; background:var(--text); border-color:var(--text); }
+.msg p { color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
+.msg.mine p, .msg.mine small { color:var(--bg); }
+.msg small { display:block; font-size:.72rem; color:var(--dim); }
+.chat-form { display:flex; gap:10px; }
+.chat-form input { flex:1; min-width:0; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:10px 18px; }
+.chat-form .btn { border-color:var(--text); }
+.scroll { overflow-x:auto; }
+.scroll td { font-size:.85rem; }
+.scroll td:last-child { text-align:left; }
+.row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+#tickets .card { margin-bottom:10px; }
+header h1 { font-size:clamp(2rem,9vw,4.5rem); }

@@ -6,6 +6,8 @@ import * as adminSettings from "../lib/admin-api/settings.js";
 import * as adminActions from "../lib/admin-api/actions.js";
 import * as adminMe from "../lib/admin-api/me.js";
 import adminPage from "../lib/admin-page.js";
+import * as shop from "../lib/shop.js";
+import salesPage from "../lib/sales-page.js";
 import { maintenancePage } from "../lib/maintenance-page.js";
 import { readPublic } from "../lib/settings.js";
 import { isAdmin } from "../lib/admin.js";
@@ -32,21 +34,26 @@ const routes = {
   "/api/auth/callback": callback,
   "/api/auth/me": me,
   "/api/auth/logout": logout,
+  "/api/shop": shop.info,
+  "/api/me/dashboard": shop.dashboard,
+  "/api/tickets": shop.tickets,
+  "/api/tickets/messages": shop.messages,
+  "/api/admin/sales": shop.sales,
 };
 const cacheable = new Set(["/api/vouches", "/api/release", "/api/releases", "/api/discord"]);
 
-function admin(request, env, origin) {
+function admin(request, env, origin, page, next) {
   let user = null;
   try { user = readSession(request); } catch {}
-  if (!user) return redirect("/api/auth/login?next=admin");
+  if (!user) return redirect(`/api/auth/login?next=${next}`);
   if (!isAdmin(user)) return env.ASSETS.fetch(new Request(`${origin}/not-found`));
   const nonce = crypto.randomUUID().replaceAll("-", "");
-  return new Response(adminPage.replace("<script>", `<script nonce="${nonce}">`), {
+  return new Response(page.replace("<script>", `<script nonce="${nonce}">`), {
     headers: {
       ...HEADERS,
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
-      "content-security-policy": policy(`'nonce-${nonce}'`),
+      "content-security-policy": policy(`'self' 'nonce-${nonce}'`),
     },
   });
 }
@@ -83,7 +90,8 @@ export default {
 
 async function handle(request, env, ctx) {
   const { pathname, origin } = new URL(request.url);
-  if (pathname === "/admin" || pathname === "/admin/") return admin(request, env, origin);
+  if (pathname === "/admin" || pathname === "/admin/") return admin(request, env, origin, adminPage, "admin");
+  if (pathname === "/admin/sales" || pathname === "/admin/sales/") return admin(request, env, origin, salesPage, "sales");
   const route = Object.hasOwn(routes, pathname) ? routes[pathname] : null;
   if (!route) {
     if (pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
@@ -96,7 +104,7 @@ async function handle(request, env, ctx) {
   headers.set("x-forwarded-for", request.headers.get("cf-connecting-ip") || "unknown");
   const incoming = new Request(request, { headers });
 
-  if (request.method !== "GET" || !cacheable.has(pathname)) return handler(incoming, env);
+  if (request.method !== "GET" || !cacheable.has(pathname)) return handler(incoming, env, ctx);
 
   const key = new Request(origin + pathname);
   const hit = await caches.default.match(key);

@@ -4,11 +4,12 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "keep_vars": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "spec-shop", "database_id": "f0c47f76-1012-46f2-a217-7c298029b152" }],
   "kv_namespaces": [{ "binding": "STORE", "id": "7b3ae3b3e6b6454282f804e1b98c1dfe" }],
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/", "/index.html", "/info*", "/docs*", "/privacy*", "/api/*", "/admin", "/admin/"]
+    "run_worker_first": ["/", "/index.html", "/info*", "/docs*", "/privacy*", "/buy*", "/dashboard*", "/ticket*", "/api/*", "/admin", "/admin/*"]
   }
 }

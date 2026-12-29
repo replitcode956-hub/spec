@@ -35,7 +35,9 @@ export async function GET(request) {
     const { id, username, global_name, avatar } = await userResponse.json();
 
     const session = createSession({ id, name: global_name || username, avatar }, WEEK);
-    const target = readCookie(request, "next") === "admin" ? "/admin" : "/";
+    const pages = { admin: "/admin", sales: "/admin/sales", dashboard: "/dashboard/", ticket: "/ticket/" };
+    const next = readCookie(request, "next");
+    const target = Object.hasOwn(pages, next) ? pages[next] : "/";
     return redirect(target, [clearState, cookie("next", "", 0), cookie("session", session, WEEK)]);
   } catch {
     return redirect("/", [clearState]);

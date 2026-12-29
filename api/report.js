@@ -44,6 +44,11 @@ export async function POST(request, env) {
     return json({ error: "That has already been sent." }, 409);
   }
 
+  const account = (() => { try { return readSession(request); } catch { return null; } })();
+  if (account && env?.DB && (await env.DB.prepare("SELECT 1 FROM blocked WHERE user_id = ?").bind(account.id).first())) {
+    return json({ error: "You cannot send reports." }, 403);
+  }
+
   const address = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   let user = null;
   try { user = readSession(request); } catch {  }

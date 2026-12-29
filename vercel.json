@@ -9,6 +9,31 @@
       "source": "/admin/",
       "destination": "https://spec.ladder71963.workers.dev/admin",
       "permanent": false
+    },
+    {
+      "source": "/admin/sales",
+      "destination": "https://spec.ladder71963.workers.dev/admin/sales",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard",
+      "destination": "https://spec.ladder71963.workers.dev/dashboard/",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/",
+      "destination": "https://spec.ladder71963.workers.dev/dashboard/",
+      "permanent": false
+    },
+    {
+      "source": "/ticket",
+      "destination": "https://spec.ladder71963.workers.dev/ticket/",
+      "permanent": false
+    },
+    {
+      "source": "/ticket/",
+      "destination": "https://spec.ladder71963.workers.dev/ticket/",
+      "permanent": false
     }
   ],
   "headers": [
