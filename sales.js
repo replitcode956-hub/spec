@@ -10,6 +10,7 @@
   let data = null;
   let selected = null;
   let stopChat = null;
+  let chosenMethod = "";
 
   const button = (text, onClick) => {
     const element = make("button", text);
@@ -46,6 +47,7 @@
 
   function select(ticket) {
     selected = ticket.id;
+    chosenMethod = "";
     stopChat?.();
     $("chat-section").hidden = false;
     $("chat-status").textContent = "";
@@ -66,6 +68,8 @@
     const method = make("select");
     method.setAttribute("aria-label", "Payment method");
     method.append(...data.methods.map((m) => new Option(m)));
+    method.value = chosenMethod || data.methods[0];
+    method.addEventListener("change", () => (chosenMethod = method.value));
     const mine = ticket.claimed_id === data.me;
     const claim = button(mine ? "Release ticket" : ticket.claimed_id ? "Take over" : "Claim ticket", () => {
       if (mine) return act({ action: "unclaim", id: ticket.id });

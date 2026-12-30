@@ -1,53 +1,8 @@
 {
   "redirects": [
     {
-      "source": "/admin",
-      "destination": "https://spec.ladder71963.workers.dev/admin",
-      "permanent": false
-    },
-    {
-      "source": "/admin/",
-      "destination": "https://spec.ladder71963.workers.dev/admin",
-      "permanent": false
-    },
-    {
-      "source": "/admin/sales",
-      "destination": "https://spec.ladder71963.workers.dev/admin/sales",
-      "permanent": false
-    },
-    {
-      "source": "/dashboard",
-      "destination": "https://spec.ladder71963.workers.dev/dashboard/",
-      "permanent": false
-    },
-    {
-      "source": "/dashboard/",
-      "destination": "https://spec.ladder71963.workers.dev/dashboard/",
-      "permanent": false
-    },
-    {
-      "source": "/ticket",
-      "destination": "https://spec.ladder71963.workers.dev/ticket/",
-      "permanent": false
-    },
-    {
-      "source": "/ticket/",
-      "destination": "https://spec.ladder71963.workers.dev/ticket/",
-      "permanent": false
-    },
-    {
-      "source": "/admin/community",
-      "destination": "https://spec.ladder71963.workers.dev/admin/community",
-      "permanent": false
-    },
-    {
-      "source": "/team",
-      "destination": "https://spec.ladder71963.workers.dev/team/",
-      "permanent": false
-    },
-    {
-      "source": "/team/",
-      "destination": "https://spec.ladder71963.workers.dev/team/",
+      "source": "/:path*",
+      "destination": "https://spec.ladder71963.workers.dev/:path*",
       "permanent": false
     }
   ],

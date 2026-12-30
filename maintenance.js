@@ -12,7 +12,9 @@
 
   async function isAdmin() {
     if (admin === null) {
-      admin = await fetch("/api/admin/me").then((response) => response.ok, () => false);
+      admin = await fetch("/api/admin/me", { cache: "no-store" })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => data?.admin === true, () => false);
     }
     return admin;
   }

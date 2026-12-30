@@ -1,9 +1,9 @@
 import { cached, json } from "../lib/http.js";
 import { getReleases } from "../lib/github.js";
 
-export async function GET(request, env) {
+export async function GET(request, env, ctx) {
   try {
-    const published = await getReleases(env);
+    const published = await getReleases(env, ctx);
     const downloads = published
       .flatMap((release) => release.assets)
       .filter((asset) => asset.name.endsWith(".dll"))

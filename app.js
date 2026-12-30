@@ -240,10 +240,12 @@ byId("report-status").textContent = "Only letters, numbers, spaces and , . / ? !
 renderHistory();
 byId("status").textContent = STATUS;
 document.addEventListener("site-settings", (event) => applySettings(event.detail));
+if (document.getElementById("vouch-list")) {
 renderVouches();
 setInterval(renderVouches, REFRESH_MS);
 setInterval(rotateVouches, ROTATE_MS);
+}
 renderPage();
-renderDiscord();
+if (document.getElementById("discord-name")) renderDiscord();
 renderLatestRelease();
 setInterval(renderLatestRelease, 10 * 60 * 1000);

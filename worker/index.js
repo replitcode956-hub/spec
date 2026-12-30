@@ -104,19 +104,20 @@ async function handle(request, env, ctx) {
     if (pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
     return (await shutdownPage(request, env)) || env.ASSETS.fetch(request);
   }
-  const handler = route[request.method];
+  const method = request.method === "HEAD" ? "GET" : request.method;
+  const handler = route[method];
   if (!handler) return new Response("Method not allowed", { status: 405 });
 
   const headers = new Headers(request.headers);
   headers.set("x-forwarded-for", request.headers.get("cf-connecting-ip") || "unknown");
   const incoming = new Request(request, { headers });
 
-  if (request.method !== "GET" || !cacheable.has(pathname)) return handler(incoming, env, ctx);
+  if (method !== "GET" || !cacheable.has(pathname)) return handler(incoming, env, ctx);
 
   const key = new Request(origin + pathname);
   const hit = await caches.default.match(key);
   if (hit) return hit;
-  const response = await handler(incoming, env);
+  const response = await handler(incoming, env, ctx);
   if (response.ok) ctx.waitUntil(caches.default.put(key, response.clone()));
   return response;
 }
