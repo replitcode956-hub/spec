@@ -1,8 +1,8 @@
 {
   "redirects": [
     {
-      "source": "/:path*",
-      "destination": "https://spec.ladder71963.workers.dev/:path*",
+      "source": "/(.*)",
+      "destination": "https://spec.ladder71963.workers.dev/$1",
       "permanent": false
     }
   ],
