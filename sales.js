@@ -62,11 +62,19 @@
       $("chat-section").hidden = true;
       return;
     }
-    $("ticket-title").textContent = `#${ticket.id} · ${ticket.user_name} · ${ticket.status}${ticket.method ? ` · paid with ${ticket.method}` : " · not paid"} · price $${ticket.price}${ticket.discount ? ` · code ${ticket.discount}${ticket.expired ? " (no longer valid)" : ""}` : ""}${ticket.referral ? ` · referred by ${ticket.referral}` : ""}`;
+    $("ticket-title").textContent = `#${ticket.id} · ${ticket.user_name} · ${ticket.status}${ticket.method ? ` · paid with ${ticket.method}` : " · not paid"} · price $${ticket.price}${ticket.discount ? ` · code ${ticket.discount}${ticket.expired ? " (no longer valid)" : ""}` : ""}${ticket.referral ? ` · referred by ${ticket.referral}` : ""}${ticket.claimed_name ? ` · claimed by ${ticket.claimed_name}` : " · unclaimed"}`;
     const method = make("select");
     method.setAttribute("aria-label", "Payment method");
     method.append(...data.methods.map((m) => new Option(m)));
+    const mine = ticket.claimed_id === data.me;
+    const claim = button(mine ? "Release ticket" : ticket.claimed_id ? "Take over" : "Claim ticket", () => {
+      if (mine) return act({ action: "unclaim", id: ticket.id });
+      if (ticket.claimed_id && !confirm(`Take this ticket from ${ticket.claimed_name}?`)) return;
+      act({ action: "claim", id: ticket.id, force: Boolean(ticket.claimed_id) });
+    });
     $("ticket-actions").replaceChildren(
+      claim,
+      button("Download transcript", () => transcript(ticket)),
       method,
       button(`Mark paid ($${ticket.price})`, () => {
         if (confirm(`Mark ${ticket.user_name} as paid with ${method.value}?`)) act({ action: "pay", id: ticket.id, userId: ticket.user_id, name: ticket.user_name, method: method.value, amount: ticket.price });
@@ -85,6 +93,28 @@
     );
   }
 
+  async function transcript(ticket) {
+    try {
+      const { messages } = await api(`/api/tickets/messages?ticket=${ticket.id}&after=0`);
+      const lines = [
+        `Spectral ticket #${ticket.id}`,
+        `User: ${ticket.user_name} (${ticket.user_id})`,
+        `Status: ${ticket.status}`,
+        `Opened: ${ticket.created_at}`,
+        ...data.payments.filter((p) => p.user_id === ticket.user_id).map((p) => `Payment: ${p.at} ${p.method} $${p.amount} recorded by ${p.by_name}`),
+        "",
+        ...messages.map((m) => `[${m.at}] ${m.staff ? "Staff " : ""}${m.name}: ${m.body}`),
+      ];
+      const link = make("a");
+      link.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain" }));
+      link.download = `ticket-${ticket.id}.txt`;
+      link.click();
+      $("chat-status").textContent = "Transcript downloaded. It may contain gift card codes, so keep it private.";
+    } catch (error) {
+      $("chat-status").textContent = error.message;
+    }
+  }
+
   function showTickets() {
     const filter = $("filter").value;
     const query = $("search").value.trim().toLowerCase();
@@ -92,7 +122,7 @@
     fill("tickets", list.map((t) => {
       const card = make("div", "", "card");
       const waiting = t.status === "open" && !t.last_staff ? " · waiting for you" : "";
-      card.append(make("h3", `#${t.id} · ${t.user_name} · ${t.status}${waiting}`), make("p", `${t.method ? `Paid with ${t.method}` : "Not paid"} · ${new Date(t.updated_at).toLocaleString()}`, "small"), make("p", t.last_message || "No messages yet", "notes"), button("Open chat", () => select(t)));
+      card.append(make("h3", `#${t.id} · ${t.user_name} · ${t.status}${waiting}${t.claimed_name ? ` · ${t.claimed_name}` : ""}`), make("p", `${t.method ? `Paid with ${t.method}` : "Not paid"} · ${new Date(t.updated_at).toLocaleString()}`, "small"), make("p", t.last_message || "No messages yet", "notes"), button("Open chat", () => select(t)));
       return card;
     }), "No tickets here.");
   }

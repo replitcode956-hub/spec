@@ -79,6 +79,12 @@ async function teamPage() {
   }) : [make("p", "The team list is coming soon.")]));
 }
 
+async function termsPage() {
+  const settings = await api("/api/status");
+  if (settings.termsIncluded) $("included").textContent = settings.termsIncluded;
+  if (settings.termsRefunds) $("refunds").textContent = settings.termsRefunds;
+}
+
 async function showGiveaways() {
   const { giveaways } = await api("/api/giveaways");
   $("giveaways").replaceChildren(...(giveaways.length ? giveaways.map((g) => {
@@ -191,6 +197,7 @@ function ticketPage(data) {
 }
 
 if (document.body.dataset.page === "buy") buyPage().catch(() => {});
+if (document.body.dataset.page === "terms") termsPage().catch(() => {});
 if (document.body.dataset.page === "team") teamPage().catch((error) => $("team").replaceChildren(make("p", error.message)));
 if (document.body.dataset.page === "dashboard") accountPage(dashboardPage);
 if (document.body.dataset.page === "ticket") accountPage(ticketPage);
