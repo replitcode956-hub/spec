@@ -7,6 +7,7 @@ import { readList, readPublic } from "../lib/settings.js";
 const COOLDOWN_MS = 60_000;
 const YEAR = 365 * 24 * 60 * 60;
 const MAIN_SITE = "https://spec.ladder71963.workers.dev";
+const UNAVAILABLE = "Reports are unavailable right now. Please try again later.";
 const inFlight = new Set();
 const lastSent = new Map();
 
@@ -40,7 +41,9 @@ export async function POST(request, env) {
   if (hasBadLanguage(message)) return json({ error: "Please remove the bad language and send again." }, 400);
 
   if (isSpam(message)) return json({ error: "That looks like spam or code. Describe the problem in plain words." }, 400);
-  if (env?.STORE && (await readList(env, "reports")).some((report) => report.message.toLowerCase() === message.toLowerCase())) {
+  const earlier = env?.STORE ? await readList(env, "reports").catch(() => null) : [];
+  if (!earlier) return json({ error: UNAVAILABLE }, 503);
+  if (earlier.some((report) => report.message.toLowerCase() === message.toLowerCase())) {
     return json({ error: "That has already been sent." }, 409);
   }
 
@@ -59,11 +62,14 @@ export async function POST(request, env) {
   if (!user) {
     if (!env?.STORE) return json({ error: `Log in to send a report, or use ${MAIN_SITE}` }, 401);
     anonymous = anonymousKey(address);
-    if (readCookie(request, "reported") || inFlight.has(anonymous) || (await env.STORE.get(anonymous))) {
+    const used = await env.STORE.get(anonymous).then((value) => ({ value }), () => null);
+    if (!used) return json({ error: UNAVAILABLE }, 503);
+    if (readCookie(request, "reported") || inFlight.has(anonymous) || used.value) {
       return json({ error: "You have used your one report. Log in with Discord to send more." }, 403);
     }
   } else if (env?.STORE) {
-    daily = await dailyUse(env.STORE, user.id);
+    daily = await dailyUse(env.STORE, user.id).catch(() => null);
+    if (!daily) return json({ error: UNAVAILABLE }, 503);
     if (daily.full) return json({ error: "You have reached today's limit. Try again tomorrow." }, 429);
   }
 
@@ -84,10 +90,10 @@ export async function POST(request, env) {
     });
     if (!response.ok) throw new Error();
     if (anonymous) {
-      await env.STORE.put(anonymous, "1");
+      await env.STORE.put(anonymous, "1").catch(() => {});
       headers["set-cookie"] = cookie("reported", "1", YEAR);
     }
-    await daily?.add();
+    await daily?.add().catch(() => {});
   } catch {
     lastSent.delete(sender);
     return json({ error: "Could not send. Try again later." }, 502);

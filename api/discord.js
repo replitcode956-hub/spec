@@ -1,5 +1,6 @@
 import { cached, json } from "../lib/http.js";
 import { remember } from "../lib/remember.js";
+import { guildProfile } from "../lib/discord-roles.js";
 
 const INVITE = "mistt";
 
@@ -16,9 +17,16 @@ async function fetchInvite() {
   };
 }
 
+async function fromBot() {
+  const guild = await guildProfile();
+  if (!guild?.id) throw new Error("guild");
+  const { id, name, icon, approximate_member_count, approximate_presence_count } = guild;
+  return { guild: { id, name, icon }, approximate_member_count, approximate_presence_count };
+}
+
 export async function GET(request, env, ctx) {
   try {
-    return cached(await remember(env, ctx, "invite", 600, fetchInvite), 300);
+    return cached(await remember(env, ctx, "invite", 600, () => fetchInvite().catch(fromBot)), 300);
   } catch {
     return json({ error: "invite unavailable" }, 502);
   }

@@ -1,5 +1,5 @@
 import { cached, json } from "../lib/http.js";
-import { readList } from "../lib/settings.js";
+import { readShared } from "../lib/settings.js";
 import { remember } from "../lib/remember.js";
 
 async function readChannel(channel, token) {
@@ -39,7 +39,8 @@ export async function GET(request, env, ctx) {
   if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return json({ error: "The saved bot token is not a valid token format." }, 503);
   try {
     const { positive, total, negative, read, blank, complete } = await remember(env, ctx, "vouches", 600, () => readChannel(channel, token));
-    const hidden = new Set((env?.STORE ? await readList(env, "hidden-vouches") : []).map((vouch) => vouch.date));
+    const removed = (env?.STORE && (await readShared(env, "hidden-vouches"))) || [];
+    const hidden = new Set(removed.map((vouch) => vouch.date));
     const shown = positive.filter((vouch) => !hidden.has(vouch.date));
     const vouches = shown.slice(0, 60).filter((vouch) => vouch.text);
     return cached({ vouches, positive: total - (positive.length - shown.length), negative, read, blank, complete }, 300);

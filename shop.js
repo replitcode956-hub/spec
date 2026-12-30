@@ -22,6 +22,7 @@ function chat(ticketId, onStatus) {
   let closed = false;
   let unread = 0;
   let ticks = 0;
+  let heard = Date.now();
   box.replaceChildren();
 
   async function load() {
@@ -37,6 +38,7 @@ function chat(ticketId, onStatus) {
         if (message.id <= after) continue;
         after = message.id;
         added = true;
+        heard = Date.now();
         own ||= message.mine;
         if (!first && !message.mine && document.hidden) unread++;
         const item = make("div", "", message.mine ? "msg mine" : "msg");
@@ -64,6 +66,7 @@ function chat(ticketId, onStatus) {
     const body = input.value.trim();
     if (!body || send.disabled) return;
     send.disabled = true;
+    heard = Date.now();
     try {
       await api("/api/tickets/messages", { ticket: ticketId, body });
       input.value = "";
@@ -85,7 +88,9 @@ function chat(ticketId, onStatus) {
   document.addEventListener("visibilitychange", seen);
   load();
   const timer = setInterval(() => {
-    if (!document.hidden || (!closed && ++ticks % 5 === 0)) load();
+    const quiet = Date.now() - heard > 2 * 60 * 1000;
+    const every = document.hidden ? (closed ? 0 : 5) : closed ? 10 : quiet ? 3 : 1;
+    if (every && ++ticks % every === 0) load();
   }, 3000);
   return () => {
     stopped = true;

@@ -21,6 +21,8 @@ import * as login from "../api/auth/login.js";
 import * as callback from "../api/auth/callback.js";
 import * as me from "../api/auth/me.js";
 import * as logout from "../api/auth/logout.js";
+import { json } from "../lib/http.js";
+import { network } from "../lib/limits.js";
 
 const routes = {
   "/api/vouches": vouches,
@@ -86,11 +88,25 @@ function secured(response) {
   return copy;
 }
 
+async function tooMany(request, env) {
+  const address = request.headers.get("cf-connecting-ip");
+  if (!env?.LIMITER || !address) return null;
+  const { success } = await env.LIMITER.limit({ key: network(address) }).catch(() => ({ success: true }));
+  return success ? null : json({ error: "Too many requests. Wait a minute and try again." }, 429, { "retry-after": "60" });
+}
+
 export default {
   async fetch(request, env, ctx) {
-    const response = await handle(request, env, ctx);
     const { pathname } = new URL(request.url);
-    return pathname.startsWith("/api/") ? secured(response) : response;
+    const api = pathname.startsWith("/api/");
+    let response;
+    try {
+      response = (await tooMany(request, env)) || (await handle(request, env, ctx));
+    } catch (error) {
+      console.error(error);
+      response = json({ error: "Something went wrong. Please try again." }, 500);
+    }
+    return api ? secured(response) : response;
   },
 };
 

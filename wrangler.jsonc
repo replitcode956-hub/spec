@@ -4,6 +4,7 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "keep_vars": true,
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 150, "period": 60 } }],
   "d1_databases": [{ "binding": "DB", "database_name": "spec-shop", "database_id": "f0c47f76-1012-46f2-a217-7c298029b152" }],
   "kv_namespaces": [{ "binding": "STORE", "id": "7b3ae3b3e6b6454282f804e1b98c1dfe" }],
   "assets": {
