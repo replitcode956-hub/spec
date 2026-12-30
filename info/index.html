@@ -3,82 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>Menu info · Spectral</title>
-<style>
-:root { --bg:#000; --card:#0c0c0c; --line:#2a2a2a; --text:#fff; --dim:#a8a8a8; }
-* { box-sizing:border-box; margin:0; }
-html { scroll-behavior:smooth; }
-body { background:var(--bg); color:var(--text); font:16px/1.65 system-ui,sans-serif; }
-main, .bar { max-width:980px; margin:auto; padding-inline:20px; }
-a { color:var(--text); }
-p, li, td { color:var(--dim); }
-nav { position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--line); }
-.bar { display:flex; flex-wrap:wrap; gap:8px clamp(18px,3vw,38px); align-items:center; padding-block:18px; }
-nav .bar { max-width:1280px; padding-inline:clamp(20px,4vw,48px); }
-.bar a { text-decoration:none; font-size:.9rem; color:var(--dim); }
-.bar a:hover { color:var(--text); }
-.bar .brand { margin-right:auto; color:var(--text); font-weight:800; letter-spacing:4px; }
-header { text-align:center; padding:72px 0 48px; border-bottom:1px solid var(--line);
-  background:radial-gradient(ellipse at 50% 0, #222, transparent 70%); }
-h1 { font-size:clamp(3rem,12vw,7rem); line-height:1; letter-spacing:.04em; text-transform:uppercase; }
-header p { margin-top:16px; font-size:1.1rem; }
-.actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:32px 0 8px; }
-.btn { padding:13px 28px; border:1px solid var(--text); border-radius:999px; text-decoration:none; font-weight:700; }
-.btn.primary { background:var(--text); color:var(--bg); }
-.btn:hover { background:var(--text); color:var(--bg); }
-.btn.primary:hover { background:var(--bg); color:var(--text); }
-#version { font-size:.85rem; }
-section { padding-top:72px; scroll-margin-top:40px; }
-h2 { font-size:1.7rem; margin-bottom:20px; }
-h3 { font-size:1.05rem; }
-.grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); }
-.card, .log-section, details { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
-.card:hover, details:hover { border-color:var(--text); }
-.highlights { margin-top:14px; }
-table { width:100%; border-collapse:collapse; }
-td { padding:14px 8px; border-bottom:1px solid var(--line); }
-td:last-child { text-align:right; }
-kbd, code { border:1px solid var(--line); border-radius:6px; padding:2px 8px; color:var(--text); overflow-wrap:anywhere; }
-pre { margin-top:20px; padding:20px; border:1px solid var(--line); border-radius:14px; overflow-x:auto; }
-pre code { border:0; padding:0; }
-ol { padding-left:22px; }
-li { margin-bottom:8px; }
-.log-section { margin-bottom:14px; }
-.log-category { display:block; margin-bottom:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; font-size:.85rem; }
-.log-list { columns:3 220px; padding-left:18px; }
-.log-list li { break-inside:avoid; font-size:.93rem; }
-details { margin-bottom:10px; padding-block:14px; }
-summary { cursor:pointer; font-weight:600; }
-details p { margin-top:10px; }
-footer { margin-top:80px; padding:28px 0; border-top:1px solid var(--line); text-align:center; font-size:.85rem; }
-:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
-.invite { display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
-.invite-icon { width:64px; height:64px; border-radius:18px; border:1px solid var(--line); display:grid; place-items:center; font-weight:800; font-size:1.5rem; overflow:hidden; filter:grayscale(1); }
-.invite-icon img { width:100%; height:100%; }
-.invite-text { flex:1; min-width:180px; }
-#account:not([hidden]) { display:flex; gap:8px; align-items:center; font-size:.9rem; }
-#avatar { border-radius:50%; }
-button, select, textarea { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
-button { cursor:pointer; }
-#report-form { display:grid; gap:12px; }
-#report-form textarea { resize:vertical; }
-#report-form .btn { justify-self:start; border-color:var(--text); }
-.trap { position:absolute; left:-9999px; }
-.status { display:inline-block; margin-top:14px; padding:6px 16px; border:1px solid var(--line); border-radius:999px; color:var(--text); font-size:.9rem; }
-.notes { white-space:pre-wrap; overflow-wrap:anywhere; }
-.rep:not([hidden]) { display:flex; gap:14px; margin-bottom:16px; }
-.rep .card { flex:1; text-align:center; }
-.rep strong { font-size:2.6rem; line-height:1.2; }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
-</style>
-<link rel="stylesheet" href="/theme.css">
-<script src="/nav.js" defer></script>
-<meta name="description" content="Spectral, a mod menu for Gorilla Tag.">
+<script src="/theme-init.js"></script>
+<link rel="preload" href="/fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/orbitron-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="canonical" href="https://spec.ladder71963.workers.dev/info/">
 <meta property="og:title" content="Spectral">
 <meta property="og:description" content="A mod menu for Gorilla Tag.">
 <meta property="og:url" content="https://spec.ladder71963.workers.dev/info/">
+<meta property="og:image" content="https://spec.ladder71963.workers.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Menu info · Spectral</title>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/theme.css">
+<script src="/nav.js" defer></script>
+<meta name="description" content="Spectral, a mod menu for Gorilla Tag.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/extras.css">
 <script src="/extras.js" defer></script>
@@ -102,7 +45,7 @@ button { cursor:pointer; }
 <h1>Menu info</h1>
 <p>Everything about the Spectral menu.</p>
 <p id="version"></p>
-<div class="subnav" role="navigation" aria-label="On this page"><a href="#file">File</a><a href="#modules">Modules</a><a href="#controls">Controls</a><a href="#updates">Updates</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="#help">Help</a></div>
+<div class="subnav" role="navigation" aria-label="On this page"><a href="#file">File</a><a href="#modules">Modules</a><a href="#controls">Controls</a><a href="#updates">Updates</a><a href="#install">Install and help</a></div>
 </header>
 
 <section id="file">
@@ -207,23 +150,6 @@ button { cursor:pointer; }
 <div id="releases"><p><a href="https://github.com/saltybrand/Spectral/releases">See all releases on GitHub</a></p></div>
 </section>
 
-<section id="install">
-<h2>Install</h2>
-<p>You need the Windows PC version of Gorilla Tag. This is not a standalone Quest APK.</p>
-<ol>
-<li>Close Gorilla Tag.</li>
-<li>In Steam, right-click <strong>Gorilla Tag &gt; Manage &gt; Browse local files</strong>.</li>
-<li>If needed, <a href="https://docs.bepinex.dev/articles/user_guide/installation/index.html">install BepInEx 5</a>, launch the game once, then close it.</li>
-<li>Download the Spectral <code>.dll</code> with the Download button.</li>
-<li>Remove any older Spectral DLL, then put the new one in <code>BepInEx\plugins</code>.</li>
-<li>Launch Gorilla Tag and join a lobby.</li>
-</ol>
-<pre><code>Gorilla Tag/
-  BepInEx/
-    plugins/
-      SpectralV9-2-1.dll   (name changes with each version)</code></pre>
-</section>
-
 <section id="settings">
 <h2>Settings and online services</h2>
 <div class="grid">
@@ -233,28 +159,10 @@ button { cursor:pointer; }
 </div>
 </section>
 
-<section id="faq">
-<h2>FAQ</h2>
-<input type="search" id="faq-search" placeholder="Search questions (press /)" aria-label="Search questions">
-<div id="faq-list">
-<details><summary>Does Spectral work on a standalone Quest?</summary><p>No. It needs the Windows PC version of Gorilla Tag, on PC or PC VR.</p></details>
-<details><summary>What do I need before installing?</summary><p>The Windows PC version of Gorilla Tag and a compatible BepInEx 5 installation.</p></details>
-<details><summary>Where does the DLL go?</summary><p>In your Gorilla Tag folder, under BepInEx\plugins.</p></details>
-<details><summary>How do I update?</summary><p>Close the game, remove the old Spectral DLL from BepInEx\plugins and add the new one.</p></details>
-<details><summary>How do I open the menu?</summary><p>Hold the left secondary button, or Q on a keyboard. F6 shows the desktop interface.</p></details>
-<details><summary>Where are my settings saved?</summary><p>In the Spectral Menu\Spectral_Preferences folder inside your Gorilla Tag folder.</p></details>
-<details><summary>How do I report a problem?</summary><p>Use the report form on this page or ask in our Discord.</p></details>
-</div>
-<p id="faq-empty" hidden>No matching questions.</p>
-</section>
-
-<section id="help">
-<h2>Troubleshooting</h2>
-<details><summary>The menu does not appear</summary><p>Press F6, or hold the VR menu button. Check that the DLL is in the right game's <code>BepInEx\plugins</code> folder.</p></details>
-<details><summary>The plugin does not load</summary><p>Look in <code>BepInEx\LogOutput.log</code> for errors or missing dependencies. If there is no log, check the BepInEx installation.</p></details>
-<details><summary>Duplicate menus or odd behavior</summary><p>Close the game and remove extra Spectral DLLs.</p></details>
-<details><summary>A module is missing or unavailable</summary><p>Some modules are restricted or remotely disabled. Check access requirements and configuration status.</p></details>
-<details><summary>A game update broke something</summary><p>Look for a compatible Spectral release. Source builds may need new game references or code changes.</p></details>
+<section id="install">
+<h2>Install and help</h2>
+<div class="card"><p>Install steps and fixes for common problems are on the docs page.</p>
+<div class="actions"><a class="btn primary" href="/docs/">Open the docs</a></div></div>
 </section>
 
 <footer>

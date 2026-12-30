@@ -15,6 +15,8 @@
 
   const login = document.getElementById("login");
   if (!login) return;
+  const returnTo = { "/dashboard/": "dashboard", "/ticket/": "ticket", "/buy/": "buy", "/team/": "team", "/docs/": "docs", "/info/": "info", "/terms/": "terms" }[location.pathname];
+  if (returnTo) login.href = `/api/auth/login?next=${returnTo}`;
   fetch("/api/auth/me")
     .then((response) => response.json())
     .then(({ user }) => {

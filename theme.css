@@ -42,4 +42,5 @@ nav.top #username { max-width:110px; overflow:hidden; text-overflow:ellipsis; wh
   nav.top .menu .links { border-radius:14px; flex-direction:column; margin:0; text-align:center; }
   nav.top .menu .links a { border-radius:10px; }
   nav.top .menu .nav-right { justify-content:center; }
+  nav.top #avatar, nav.top #username { display:inline; }
 }

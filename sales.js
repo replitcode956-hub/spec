@@ -163,7 +163,7 @@
     showTickets();
     if (selected) showSelected();
     $("payments").replaceChildren(
-      row(["Date", "User", "Method", "USD", "Note", "By", ""], "th"),
+      row(["Date", "User", "Method", "USD", "Note", "By", "Actions"], "th"),
       ...data.payments.map((p) => row([new Date(p.at).toLocaleDateString(), `${p.user_name} (${p.user_id})`, p.method, String(p.amount), [p.note, p.discount, p.referral].filter(Boolean).join(" · "), p.by_name, button("Remove", () => {
         if (confirm("Remove this payment record?")) act({ action: "unpay", id: p.id }, $("user-result"));
       })])),

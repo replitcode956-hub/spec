@@ -8,30 +8,46 @@ async function api(url, data) {
   return result;
 }
 
+const pageTitle = document.title;
+
 function chat(ticketId, onStatus) {
   const box = $("chat");
   const form = $("chat-form");
   const note = $("chat-status");
+  const send = form.querySelector("button");
   let after = 0;
   let busy = false;
   let stopped = false;
+  let first = true;
+  let closed = false;
+  let unread = 0;
+  let ticks = 0;
   box.replaceChildren();
 
   async function load() {
-    if (busy || stopped || document.hidden) return;
+    if (busy || stopped) return;
     busy = true;
     try {
       const data = await api(`/api/tickets/messages?ticket=${ticketId}&after=${after}`);
       if (stopped) return;
+      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+      let own = false;
+      let added = false;
       for (const message of data.messages) {
         if (message.id <= after) continue;
         after = message.id;
+        added = true;
+        own ||= message.mine;
+        if (!first && !message.mine && document.hidden) unread++;
         const item = make("div", "", message.mine ? "msg mine" : "msg");
-        item.append(make("small", `${message.staff ? "Staff · " : ""}${message.name} · ${new Date(message.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`), make("p", message.body));
+        const who = `${message.staff && message.name !== "System" ? "Staff · " : ""}${message.name}`;
+        item.append(make("small", `${who} · ${new Date(message.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`), make("p", message.body));
         box.append(item);
-        box.scrollTop = box.scrollHeight;
       }
-      const closed = data.status !== "open";
+      if (added && (first || atBottom || own)) box.scrollTop = box.scrollHeight;
+      first = false;
+      if (unread) document.title = `(${unread}) ${pageTitle}`;
+      closed = data.status !== "open";
       form.elements.body.disabled = closed;
       form.elements.body.placeholder = closed ? "This ticket is closed" : "Write a message";
       onStatus?.(data.status);
@@ -46,7 +62,8 @@ function chat(ticketId, onStatus) {
     event.preventDefault();
     const input = form.elements.body;
     const body = input.value.trim();
-    if (!body) return;
+    if (!body || send.disabled) return;
+    send.disabled = true;
     try {
       await api("/api/tickets/messages", { ticket: ticketId, body });
       input.value = "";
@@ -54,15 +71,47 @@ function chat(ticketId, onStatus) {
       await load();
     } catch (error) {
       note.textContent = error.message;
+    } finally {
+      send.disabled = false;
     }
   };
 
+  const seen = () => {
+    if (document.hidden) return;
+    unread = 0;
+    document.title = pageTitle;
+    load();
+  };
+  document.addEventListener("visibilitychange", seen);
   load();
-  const timer = setInterval(load, 3000);
-  return () => { stopped = true; clearInterval(timer); };
+  const timer = setInterval(() => {
+    if (!document.hidden || (!closed && ++ticks % 5 === 0)) load();
+  }, 3000);
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", seen);
+    document.title = pageTitle;
+  };
+}
+
+async function terms() {
+  const [html, settings] = await Promise.all([
+    fetch("/terms/").then((response) => (response.ok ? response.text() : "")),
+    api("/api/status").catch(() => ({})),
+  ]);
+  const page = new DOMParser().parseFromString(html, "text/html");
+  const text = (id) => page.getElementById(id)?.textContent.trim() || "";
+  return { included: settings.termsIncluded || text("included"), refunds: settings.termsRefunds || text("refunds") };
 }
 
 async function buyPage() {
+  terms().then(({ included, refunds }) => {
+    if (!included || !refunds) return;
+    $("included").textContent = included;
+    $("refunds").textContent = refunds;
+    $("before-paying").hidden = false;
+  }).catch(() => {});
   const data = await api("/api/shop");
   $("channel").href = data.channelUrl;
 }
@@ -160,6 +209,11 @@ function dashboardPage(data) {
 }
 
 function ticketPage(data) {
+  terms().then(({ refunds }) => {
+    if (!refunds) return;
+    $("refunds").textContent = refunds;
+    $("refund-line").hidden = false;
+  }).catch(() => {});
   const start = (id) => {
     $("start").hidden = true;
     $("chat-section").hidden = false;

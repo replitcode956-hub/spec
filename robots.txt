@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /admin
 Sitemap: https://spec.ladder71963.workers.dev/sitemap.xml

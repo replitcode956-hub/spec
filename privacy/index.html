@@ -3,72 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/theme-init.js"></script>
+<link rel="preload" href="/fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/orbitron-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="description" content="What the Spectral website and menu send and keep.">
+<link rel="canonical" href="https://spec.ladder71963.workers.dev/privacy/">
+<meta property="og:title" content="Privacy · Spectral">
+<meta property="og:description" content="What the Spectral website and menu send and keep.">
+<meta property="og:url" content="https://spec.ladder71963.workers.dev/privacy/">
+<meta property="og:image" content="https://spec.ladder71963.workers.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>Privacy · Spectral</title>
-<style>
-:root { --bg:#000; --card:#0c0c0c; --line:#2a2a2a; --text:#fff; --dim:#a8a8a8; }
-* { box-sizing:border-box; margin:0; }
-html { scroll-behavior:smooth; }
-body { background:var(--bg); color:var(--text); font:16px/1.65 system-ui,sans-serif; }
-main, .bar { max-width:980px; margin:auto; padding-inline:20px; }
-a { color:var(--text); }
-p, li, td { color:var(--dim); }
-nav { position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--line); }
-.bar { display:flex; flex-wrap:wrap; gap:8px clamp(18px,3vw,38px); align-items:center; padding-block:18px; }
-nav .bar { max-width:1280px; padding-inline:clamp(20px,4vw,48px); }
-.bar a { text-decoration:none; font-size:.9rem; color:var(--dim); }
-.bar a:hover { color:var(--text); }
-.bar .brand { margin-right:auto; color:var(--text); font-weight:800; letter-spacing:4px; }
-header { text-align:center; padding:96px 0 72px; border-bottom:1px solid var(--line);
-  background:radial-gradient(ellipse at 50% 0, #222, transparent 70%); }
-h1 { font-size:clamp(2.4rem,8vw,4rem); line-height:1; letter-spacing:.04em; text-transform:uppercase; }
-header p { margin-top:16px; font-size:1.1rem; }
-.actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:32px 0 8px; }
-.btn { padding:13px 28px; border:1px solid var(--text); border-radius:999px; text-decoration:none; font-weight:700; }
-.btn.primary { background:var(--text); color:var(--bg); }
-.btn:hover { background:var(--text); color:var(--bg); }
-.btn.primary:hover { background:var(--bg); color:var(--text); }
-#version { font-size:.85rem; }
-section { padding-top:72px; scroll-margin-top:40px; }
-h2 { font-size:1.7rem; margin-bottom:20px; }
-h3 { font-size:1.05rem; }
-.grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); }
-.card, .log-section, details { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
-.card:hover, details:hover { border-color:var(--text); }
-.highlights { margin-top:14px; }
-table { width:100%; border-collapse:collapse; }
-td { padding:14px 8px; border-bottom:1px solid var(--line); }
-td:last-child { text-align:right; }
-kbd, code { border:1px solid var(--line); border-radius:6px; padding:2px 8px; color:var(--text); overflow-wrap:anywhere; }
-pre { margin-top:20px; padding:20px; border:1px solid var(--line); border-radius:14px; overflow-x:auto; }
-pre code { border:0; padding:0; }
-ol { padding-left:22px; }
-li { margin-bottom:8px; }
-.log-section { margin-bottom:14px; }
-.log-category { display:block; margin-bottom:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; font-size:.85rem; }
-.log-list { columns:3 220px; padding-left:18px; }
-.log-list li { break-inside:avoid; font-size:.93rem; }
-details { margin-bottom:10px; padding-block:14px; }
-summary { cursor:pointer; font-weight:600; }
-details p { margin-top:10px; }
-footer { margin-top:80px; padding:28px 0; border-top:1px solid var(--line); text-align:center; font-size:.85rem; }
-:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
-.invite { display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
-.invite-icon { width:64px; height:64px; border-radius:18px; border:1px solid var(--line); display:grid; place-items:center; font-weight:800; font-size:1.5rem; overflow:hidden; filter:grayscale(1); }
-.invite-icon img { width:100%; height:100%; }
-.invite-text { flex:1; min-width:180px; }
-#account:not([hidden]) { display:flex; gap:8px; align-items:center; font-size:.9rem; }
-#avatar { border-radius:50%; }
-button, select, textarea { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
-button { cursor:pointer; }
-#report-form { display:grid; gap:12px; }
-#report-form textarea { resize:vertical; }
-#report-form .btn { justify-self:start; border-color:var(--text); }
-.trap { position:absolute; left:-9999px; }
-.status { display:inline-block; margin-top:14px; padding:6px 16px; border:1px solid var(--line); border-radius:999px; color:var(--text); font-size:.9rem; }
-.notes { white-space:pre-wrap; overflow-wrap:anywhere; }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
-</style>
+<link rel="stylesheet" href="/base.css">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/extras.css">
 <script src="/extras.js" defer></script>
@@ -88,15 +39,15 @@ button { cursor:pointer; }
 </div>
 </div>
 </div></nav>
-<main>
-<section>
+<main id="top">
+<header>
 <h1>Privacy</h1>
 <p>What this website and the Spectral menu send and keep.</p>
-</section>
+</header>
 <section>
 <h2>Discord login</h2>
 <p>Login is optional. It asks Discord only for your basic profile: user ID, username, display name and avatar. It does not ask for your email or messages.</p>
-<p>Your ID, name and avatar are kept in a signed cookie in your browser for 7 days. A second cookie protects the login and lasts up to 10 minutes. The site has no account database. Logging out removes the login cookie.</p>
+<p>Your ID, name and avatar are kept in a signed cookie in your browser for 7 days. A second cookie protects the login and lasts up to 10 minutes. Logging in by itself creates no record on the server. Logging out removes the login cookie. Your theme choice, install checklist and unsent report draft stay in your browser.</p>
 </section>
 <section>
 <h2>Bug reports and suggestions</h2>
@@ -105,7 +56,7 @@ button { cursor:pointer; }
 </section>
 <section>
 <h2>Tickets and payments</h2>
-<p>If you open a ticket, the site stores your Discord ID, name, chat messages and the payment record staff add (method, amount, note and date). Admins can read them. The site's bot checks whether you have the Buyer or Tracker role. Ask staff to delete your ticket and its chat when you are done.</p>
+<p>If you open a ticket, the site stores your Discord ID, name, chat messages and the payment record staff add (method, amount, note and date). Admins can read them and can download a copy of a ticket chat. A ticket with no reply from you can be closed automatically. The site's bot checks whether you have the Buyer or Tracker role. Ask staff to delete your ticket and its chat when you are done.</p>
 </section>
 <section>
 <h2>Giveaways, codes and the team page</h2>
@@ -113,7 +64,7 @@ button { cursor:pointer; }
 </section>
 <section>
 <h2>Vouches</h2>
-<p>The site shows recent +rep messages from the Spectral Discord, with the sender's display name, text and date. To have yours removed, delete the message in Discord. It can stay on the site for a few minutes.</p>
+<p>The site shows recent +rep messages from the Spectral Discord, with the sender's display name, text and date. The site keeps a copy so pages load faster and refreshes it when someone visits after ten minutes. To have yours removed, delete the message in Discord. It can stay on the site for a short while after that.</p>
 </section>
 <section>
 <h2>The menu</h2>
@@ -123,7 +74,7 @@ button { cursor:pointer; }
 <h2>Other services</h2>
 <p>The site is hosted on Cloudflare and Vercel, which keep their own server logs. Your browser loads images from Discord, and may contact Discord or GitHub directly if this site's own service is unavailable.</p>
 </section>
-<footer><p>Not affiliated with Another Axiom.</p>
+<footer><p><a href="/terms/">Terms and refunds</a> · <a href="/">Home</a></p><p>Not affiliated with Another Axiom.</p>
 <p>This website is close to fully made with AI.</p>
 </footer>
 </main>
