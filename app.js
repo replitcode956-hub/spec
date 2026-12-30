@@ -195,8 +195,8 @@ link.textContent = settings.linkText || "Read more";
 }
 const hide = [];
 if (settings.pauseDownload) hide.push("#download");
-if (settings.showVouches === false) hide.push("#vouches", 'nav a[href="#vouches"]');
-if (settings.showReport === false) hide.push("#report", 'nav a[href="#report"]');
+if (settings.showVouches === false) hide.push("#vouches", 'nav a[href$="#vouches"]');
+if (settings.showReport === false) hide.push("#report", 'nav a[href$="#report"]');
 let style = document.getElementById("switches");
 if (!style) {
 style = document.createElement("style");
@@ -204,21 +204,6 @@ style.id = "switches";
 document.head.append(style);
 }
 style.textContent = hide.length ? `${hide.join(",")} { display:none !important; }` : "";
-}
-
-async function renderAccount() {
-try {
-const response = await fetch("/api/auth/me");
-const { user } = await response.json();
-if (!user) return;
-byId("username").textContent = user.name;
-if (user.avatar) byId("avatar").src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`;
-else byId("avatar").hidden = true;
-byId("login").hidden = true;
-byId("account").hidden = false;
-} catch {
-
-}
 }
 
 async function sendReport(event) {
@@ -252,7 +237,6 @@ event.target.value = clean;
 byId("report-status").textContent = "Only letters, numbers, spaces and , . / ? ! are allowed.";
 }
 });
-renderAccount();
 renderHistory();
 byId("status").textContent = STATUS;
 document.addEventListener("site-settings", (event) => applySettings(event.detail));

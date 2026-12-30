@@ -70,6 +70,8 @@ button { cursor:pointer; }
 .notes { white-space:pre-wrap; overflow-wrap:anywhere; }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
+<link rel="stylesheet" href="/theme.css">
+<script src="/nav.js" defer></script>
 <link rel="stylesheet" href="/extras.css">
 <link rel="stylesheet" href="/shop.css">
 <script src="/extras.js" defer></script>
@@ -77,7 +79,18 @@ button { cursor:pointer; }
 <script src="/shop.js" defer></script>
 </head>
 <body data-page="buy">
-<nav><div class="bar"><a class="brand" href="/">SPECTRAL</a><a href="/">Home</a><a href="/buy/">Buy</a><a href="/dashboard/">Dashboard</a><a href="/ticket/">Ticket</a><a href="/docs/">Docs</a></div></nav>
+<nav class="top"><div class="bar">
+<a class="brand" href="/">SPECTRAL</a>
+<button class="menu-button" type="button" aria-expanded="false">Menu</button>
+<div class="menu">
+<div class="links"><a href="/buy/" aria-current="page">Buy</a><a href="/ticket/">Ticket</a><a href="/docs/">Docs</a><a href="/info/">Menu info</a><a href="/#vouches">Vouches</a><a href="/#discord">Discord</a><a href="/#report">Report</a></div>
+<div class="nav-right">
+<a href="/dashboard/">Dashboard</a>
+<a id="login" class="login" href="/api/auth/login">Log in</a>
+<form id="account" method="post" action="/api/auth/logout" hidden><img id="avatar" alt="" width="24" height="24"><span id="username"></span><button>Log out</button></form>
+</div>
+</div>
+</div></nav>
 <main id="top">
 <header><h1>Buy</h1></header>
 <section>

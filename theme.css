@@ -1,0 +1,45 @@
+@font-face { font-family:"Space Grotesk"; src:url("/fonts/space-grotesk-latin-400-normal.woff2") format("woff2"); font-weight:400; font-display:swap; }
+@font-face { font-family:"Space Grotesk"; src:url("/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); font-weight:500 600; font-display:swap; }
+@font-face { font-family:"Space Grotesk"; src:url("/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); font-weight:700 800; font-display:swap; }
+@font-face { font-family:"Orbitron"; src:url("/fonts/orbitron-latin-800-normal.woff2") format("woff2"); font-weight:800; font-display:swap; }
+
+body, button, input, select, textarea { font-family:"Space Grotesk", system-ui, sans-serif; }
+
+nav.top { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
+nav.top .bar { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; max-width:1240px; margin:auto; padding:12px clamp(16px,3vw,32px); }
+nav.top .brand { font-family:"Orbitron", system-ui, sans-serif; font-weight:800; font-size:1rem; letter-spacing:3px; color:var(--text); text-decoration:none; margin-right:auto; }
+nav.top .menu { display:contents; }
+nav.top .links { display:flex; flex-wrap:wrap; justify-content:center; gap:2px; padding:4px; background:var(--card); border:1px solid var(--line); border-radius:999px; margin-right:auto; }
+nav.top .links a, nav.top .nav-right > a { text-decoration:none; font-size:.9rem; font-weight:500; line-height:1.4; color:var(--dim); padding:6px 13px; border-radius:999px; white-space:nowrap; }
+nav.top .links a:hover, nav.top .nav-right > a:hover { color:var(--text); }
+nav.top .links a[aria-current] { background:var(--text); color:var(--bg); text-decoration:none; }
+nav.top .nav-right { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+nav.top .nav-right > a { border:1px solid var(--line); }
+nav.top .nav-right > a[aria-current] { border-color:var(--text); color:var(--text); }
+nav.top .nav-right > a.login { background:var(--text); border-color:var(--text); color:var(--bg); font-weight:700; }
+nav.top .nav-right button { border-radius:999px; font-size:.85rem; padding:6px 13px; }
+nav.top #account:not([hidden]) { display:flex; align-items:center; gap:8px; font-size:.9rem; }
+nav.top .menu-button { display:none; border-radius:999px; padding:6px 16px; }
+[hidden] { display:none !important; }
+
+.subnav { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:24px; }
+.subnav a { text-decoration:none; font-size:.85rem; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:5px 14px; }
+.subnav a:hover, .subnav a[aria-current] { color:var(--text); border-color:var(--text); }
+section { scroll-margin-top:80px; }
+
+nav.top #username { max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width:1240px) {
+  nav.top .bar { gap:10px 12px; padding-inline:16px; }
+  nav.top .links a, nav.top .nav-right > a { padding:6px 9px; font-size:.85rem; }
+  nav.top .brand { letter-spacing:2px; font-size:.9rem; }
+  nav.top #avatar, nav.top #username { display:none; }
+}
+@media (max-width:1020px) {
+  nav.top.js .menu-button { display:block; }
+  nav.top .menu { display:flex; flex-direction:column; gap:12px; width:100%; }
+  nav.top.js .menu { display:none; }
+  nav.top.js.open .menu { display:flex; }
+  nav.top .menu .links { border-radius:14px; flex-direction:column; margin:0; text-align:center; }
+  nav.top .menu .links a { border-radius:10px; }
+  nav.top .menu .nav-right { justify-content:center; }
+}

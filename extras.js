@@ -25,7 +25,7 @@
   top.addEventListener("click", () => scrollTo({ top: 0 }));
   document.body.append(progress, top);
 
-  const links = $$('nav a[href^="#"]:not(.brand)');
+  const links = $$('nav a[href^="#"]:not(.brand), .subnav a');
   function onScroll() {
     const room = document.documentElement.scrollHeight - innerHeight;
     progress.style.transform = `scaleX(${room > 0 ? scrollY / room : 0})`;
@@ -52,7 +52,7 @@
   });
   applyTheme(store.get("theme") === "light" ? "light" : "dark");
   theme.className = "theme-toggle";
-  $("nav .bar")?.append(theme);
+  $("nav .nav-right")?.append(theme);
 
   $$("#settings code, #help code").forEach((code) => {
     if (code.textContent.includes("\\")) code.after(copyButton("Copy", () => code.textContent));

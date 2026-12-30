@@ -73,9 +73,22 @@ button { cursor:pointer; }
 .rep strong { font-size:2.6rem; line-height:1.2; }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
+<link rel="stylesheet" href="/theme.css">
+<script src="/nav.js" defer></script>
 </head>
 <body>
-<nav><div class="bar"><a class="brand" href="/">SPECTRAL</a><a href="/">Back to the site</a></div></nav>
+<nav class="top"><div class="bar">
+<a class="brand" href="/">SPECTRAL</a>
+<button class="menu-button" type="button" aria-expanded="false">Menu</button>
+<div class="menu">
+<div class="links"><a href="/buy/">Buy</a><a href="/ticket/">Ticket</a><a href="/docs/">Docs</a><a href="/info/">Menu info</a><a href="/#vouches">Vouches</a><a href="/#discord">Discord</a><a href="/#report">Report</a></div>
+<div class="nav-right">
+<a href="/dashboard/">Dashboard</a>
+<a id="login" class="login" href="/api/auth/login">Log in</a>
+<form id="account" method="post" action="/api/auth/logout" hidden><img id="avatar" alt="" width="24" height="24"><span id="username"></span><button>Log out</button></form>
+</div>
+</div>
+</div></nav>
 <main>
 <section>
 <h2>Page not found</h2>
