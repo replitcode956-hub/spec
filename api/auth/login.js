@@ -15,6 +15,6 @@ export function GET(request) {
     state,
   });
   const wanted = request && new URL(request.url).searchParams.get("next");
-  const next = ["admin", "sales", "dashboard", "ticket"].includes(wanted) ? wanted : "";
+  const next = ["admin", "sales", "community", "dashboard", "ticket"].includes(wanted) ? wanted : "";
   return redirect(url.href, [cookie("oauth_state", state, 600), cookie("next", next, next ? 600 : 0)]);
 }

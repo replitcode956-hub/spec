@@ -8,6 +8,8 @@ import * as adminMe from "../lib/admin-api/me.js";
 import adminPage from "../lib/admin-page.js";
 import * as shop from "../lib/shop.js";
 import salesPage from "../lib/sales-page.js";
+import communityPage from "../lib/community-page.js";
+import * as extra from "../lib/community.js";
 import { maintenancePage } from "../lib/maintenance-page.js";
 import { readPublic } from "../lib/settings.js";
 import { isAdmin } from "../lib/admin.js";
@@ -39,6 +41,10 @@ const routes = {
   "/api/tickets": shop.tickets,
   "/api/tickets/messages": shop.messages,
   "/api/admin/sales": shop.sales,
+  "/api/admin/community": extra.community,
+  "/api/codes": extra.applyCode,
+  "/api/giveaways": extra.giveaways,
+  "/api/team": extra.team,
 };
 const cacheable = new Set(["/api/vouches", "/api/release", "/api/releases", "/api/discord"]);
 
@@ -92,6 +98,7 @@ async function handle(request, env, ctx) {
   const { pathname, origin } = new URL(request.url);
   if (pathname === "/admin" || pathname === "/admin/") return admin(request, env, origin, adminPage, "admin");
   if (pathname === "/admin/sales" || pathname === "/admin/sales/") return admin(request, env, origin, salesPage, "sales");
+  if (pathname === "/admin/community" || pathname === "/admin/community/") return admin(request, env, origin, communityPage, "community");
   const route = Object.hasOwn(routes, pathname) ? routes[pathname] : null;
   if (!route) {
     if (pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });

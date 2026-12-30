@@ -67,6 +67,53 @@ async function buyPage() {
   $("channel").href = data.channelUrl;
 }
 
+async function teamPage() {
+  const { team } = await api("/api/team");
+  $("team").replaceChildren(...(team.length ? team.map((person) => {
+    const card = make("div", "", "card person");
+    const picture = person.avatar ? Object.assign(make("img"), { src: person.avatar, alt: "", width: 72, height: 72 }) : make("div", person.name.slice(0, 1).toUpperCase(), "initial");
+    const roles = make("p", "", "roles");
+    roles.append(...person.roles.map((role) => make("span", role)));
+    card.append(picture, make("h3", person.name), make("p", person.title), roles);
+    return card;
+  }) : [make("p", "The team list is coming soon.")]));
+}
+
+async function showGiveaways() {
+  const { giveaways } = await api("/api/giveaways");
+  $("giveaways").replaceChildren(...(giveaways.length ? giveaways.map((g) => {
+    const card = make("div", "", "card");
+    const over = g.winner_name || Date.parse(g.ends_at) <= Date.now();
+    card.append(make("h3", g.prize), make("p", `${over ? "Ended" : "Ends"} ${new Date(g.ends_at).toLocaleString()} · ${g.entries} entered`, "small"));
+    if (g.won) card.append(make("p", "You won! Open a ticket to claim it.", "big"));
+    else if (g.winner_name) card.append(make("p", `Winner: ${g.winner_name}`));
+    else if (over) card.append(make("p", "No winner."));
+    else if (g.entered) card.append(make("p", "You are entered."));
+    else {
+      const enter = make("button", "Enter");
+      enter.type = "button";
+      enter.addEventListener("click", async () => {
+        enter.disabled = true;
+        try {
+          await api("/api/giveaways", { id: g.id });
+          await showGiveaways();
+        } catch (error) {
+          enter.disabled = false;
+          card.append(make("p", error.message, "small"));
+        }
+      });
+      card.append(enter);
+    }
+    return card;
+  }) : [make("p", "No giveaways right now.")]));
+}
+
+function showPrice(data) {
+  $("price").textContent = `Price: $${data.price} USD`;
+  const used = [data.ticket.discount, data.ticket.referral].filter(Boolean);
+  $("codes").textContent = used.length ? `Codes on this ticket: ${used.join(", ")}` : "";
+}
+
 const answer = (value, yes = "Yes", no = "No") => (value === null ? "Could not check" : value ? yes : no);
 
 async function accountPage(render) {
@@ -86,6 +133,12 @@ async function accountPage(render) {
 }
 
 function dashboardPage(data) {
+  if (data.referral) {
+    $("referral-section").hidden = false;
+    $("referral").textContent = data.referral.code;
+    $("referral-sales").textContent = `Sales from your code: ${data.referral.sales}`;
+  }
+  showGiveaways().catch((error) => $("giveaways").replaceChildren(make("p", error.message)));
   $("hello").textContent = data.user.name;
   $("paid").textContent = data.paid ? "Paid" : "Not paid";
   const latest = data.payments[0];
@@ -107,8 +160,24 @@ function ticketPage(data) {
     $("ticket-title").textContent = `Ticket #${id}`;
     chat(id, (status) => ($("start").hidden = status === "open"));
   };
-  if (data.ticket) start(data.ticket.id);
-  else $("start").hidden = false;
+  $("code-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const input = event.target.elements.code;
+    try {
+      const { message } = await api("/api/codes", { code: input.value });
+      input.value = "";
+      $("code-status").textContent = message;
+      showPrice(await api("/api/me/dashboard"));
+    } catch (error) {
+      $("code-status").textContent = error.message;
+    }
+  });
+  if (data.ticket) {
+    showPrice(data);
+    start(data.ticket.id);
+    $("code-form").hidden = data.ticket.status !== "open";
+  }
+  if (!data.ticket) $("start").hidden = false;
   $("open-ticket").addEventListener("click", async (event) => {
     event.target.disabled = true;
     try {
@@ -122,5 +191,6 @@ function ticketPage(data) {
 }
 
 if (document.body.dataset.page === "buy") buyPage().catch(() => {});
+if (document.body.dataset.page === "team") teamPage().catch((error) => $("team").replaceChildren(make("p", error.message)));
 if (document.body.dataset.page === "dashboard") accountPage(dashboardPage);
 if (document.body.dataset.page === "ticket") accountPage(ticketPage);

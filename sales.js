@@ -62,14 +62,14 @@
       $("chat-section").hidden = true;
       return;
     }
-    $("ticket-title").textContent = `#${ticket.id} · ${ticket.user_name} · ${ticket.status}${ticket.method ? ` · paid with ${ticket.method}` : " · not paid"}`;
+    $("ticket-title").textContent = `#${ticket.id} · ${ticket.user_name} · ${ticket.status}${ticket.method ? ` · paid with ${ticket.method}` : " · not paid"} · price $${ticket.price}${ticket.discount ? ` · code ${ticket.discount}${ticket.expired ? " (no longer valid)" : ""}` : ""}${ticket.referral ? ` · referred by ${ticket.referral}` : ""}`;
     const method = make("select");
     method.setAttribute("aria-label", "Payment method");
     method.append(...data.methods.map((m) => new Option(m)));
     $("ticket-actions").replaceChildren(
       method,
-      button(`Mark paid ($${data.price})`, () => {
-        if (confirm(`Mark ${ticket.user_name} as paid with ${method.value}?`)) act({ action: "pay", id: ticket.id, userId: ticket.user_id, name: ticket.user_name, method: method.value, amount: data.price });
+      button(`Mark paid ($${ticket.price})`, () => {
+        if (confirm(`Mark ${ticket.user_name} as paid with ${method.value}?`)) act({ action: "pay", id: ticket.id, userId: ticket.user_id, name: ticket.user_name, method: method.value, amount: ticket.price });
       }),
       button("Give Buyer role", () => act({ action: "giveRole", userId: ticket.user_id })),
       button(ticket.status === "open" ? "Close ticket" : "Reopen ticket", () => act({ action: ticket.status === "open" ? "close" : "reopen", id: ticket.id })),
@@ -130,7 +130,7 @@
     if (selected) showSelected();
     $("payments").replaceChildren(
       row(["Date", "User", "Method", "USD", "Note", "By", ""], "th"),
-      ...data.payments.map((p) => row([new Date(p.at).toLocaleDateString(), `${p.user_name} (${p.user_id})`, p.method, String(p.amount), p.note, p.by_name, button("Remove", () => {
+      ...data.payments.map((p) => row([new Date(p.at).toLocaleDateString(), `${p.user_name} (${p.user_id})`, p.method, String(p.amount), [p.note, p.discount, p.referral].filter(Boolean).join(" · "), p.by_name, button("Remove", () => {
         if (confirm("Remove this payment record?")) act({ action: "unpay", id: p.id }, $("user-result"));
       })])),
     );
@@ -166,7 +166,7 @@
   });
   $("export").addEventListener("click", () => {
     const cell = (value) => `"${String(value).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
-    const lines = [["date", "user_id", "user_name", "method", "usd", "note", "added_by"], ...data.payments.map((p) => [p.at, p.user_id, p.user_name, p.method, p.amount, p.note, p.by_name])];
+    const lines = [["date", "user_id", "user_name", "method", "usd", "note", "added_by", "discount", "referral"], ...data.payments.map((p) => [p.at, p.user_id, p.user_name, p.method, p.amount, p.note, p.by_name, p.discount || "", p.referral || ""])];
     const link = make("a");
     link.href = URL.createObjectURL(new Blob([lines.map((line) => line.map(cell).join(",")).join("\n")], { type: "text/csv" }));
     link.download = "payments.csv";

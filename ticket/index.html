@@ -83,7 +83,7 @@ button { cursor:pointer; }
 <a class="brand" href="/">SPECTRAL</a>
 <button class="menu-button" type="button" aria-expanded="false">Menu</button>
 <div class="menu">
-<div class="links"><a href="/buy/">Buy</a><a href="/ticket/" aria-current="page">Ticket</a><a href="/docs/">Docs</a><a href="/info/">Menu info</a><a href="/#vouches">Vouches</a><a href="/#discord">Discord</a><a href="/#report">Report</a></div>
+<div class="links"><a href="/buy/">Buy</a><a href="/ticket/" aria-current="page">Ticket</a><a href="/docs/">Docs</a><a href="/info/">Menu info</a><a href="/team/">Team</a><a href="/#vouches">Vouches</a><a href="/#discord">Discord</a><a href="/#report">Report</a></div>
 <div class="nav-right">
 <a href="/dashboard/">Dashboard</a>
 <a id="login" class="login" href="/api/auth/login">Log in</a>
@@ -98,6 +98,10 @@ button { cursor:pointer; }
 <div id="content" hidden>
 <section id="start" hidden><div class="card"><p>Open a ticket to buy. Staff will answer here.</p><div class="actions left"><button class="btn" type="button" id="open-ticket">Open a ticket</button></div></div></section>
 <section id="chat-section" hidden><h2 id="ticket-title">Your ticket</h2>
+<p class="big" id="price"></p>
+<p class="small" id="codes"></p>
+<form id="code-form" class="chat-form code-form"><input name="code" maxlength="24" autocomplete="off" placeholder="Discount or referral code" aria-label="Code" required><button class="btn" type="submit">Apply</button></form>
+<p class="small" id="code-status" role="status"></p>
 <div id="chat" class="chat" aria-live="polite"></div>
 <form id="chat-form" class="chat-form"><input name="body" maxlength="1000" autocomplete="off" placeholder="Write a message" aria-label="Message" required><button class="btn" type="submit">Send</button></form>
 <p class="small" id="chat-status" role="status">Only send payment details here when staff ask for them.</p>
