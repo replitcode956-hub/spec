@@ -62,6 +62,29 @@ return box;
 }));
 }
 
+const counted = new Set();
+
+function stat(name, value) {
+const tile = document.querySelector(`[data-stat="${name}"]`);
+if (!tile || value === undefined || value === null) return;
+const output = tile.querySelector("strong");
+tile.hidden = false;
+tile.parentElement.hidden = false;
+const animate = typeof value === "number" && !counted.has(name) && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+counted.add(name);
+if (!animate) {
+output.textContent = typeof value === "number" ? value.toLocaleString() : value;
+return;
+}
+const start = performance.now();
+const step = (time) => {
+const part = Math.min(1, Math.max(0, (time - start) / 900));
+output.textContent = Math.round(value * (1 - (1 - part) ** 3)).toLocaleString();
+if (part < 1) requestAnimationFrame(step);
+};
+requestAnimationFrame(step);
+}
+
 let shownRelease = "";
 
 async function renderLatestRelease() {
@@ -75,6 +98,7 @@ if (key === shownRelease) return;
 
 byId("download").href = dll ? dll.browser_download_url : `${repoUrl}/releases/latest`;
 byId("version").textContent = `Latest: ${release.tag_name}`;
+stat("version", release.tag_name);
 const sections = parseNotes(release.body);
 if (sections.length) renderLog(release.tag_name, sections);
 shownRelease = key;
@@ -100,6 +124,7 @@ if (!invite) return;
 const { guild, approximate_member_count: members, approximate_presence_count: online } = invite;
 if (!guild) return;
 byId("discord-name").textContent = guild.name;
+if (Number.isFinite(members)) stat("members", members);
 if (Number.isFinite(members) && Number.isFinite(online)) {
 byId("discord-counts").textContent = `${online.toLocaleString()} online · ${members.toLocaleString()} members`;
 }
@@ -122,6 +147,7 @@ const response = await fetch("/api/releases");
 if (!response.ok) return;
 const { releases, downloads } = await response.json();
 byId("downloads").textContent = `${downloads.toLocaleString()} total downloads`;
+stat("downloads", downloads);
 byId("releases").replaceChildren(...releases.map(({ tag_name, published_at, body }) => {
 const entry = element("details", "");
 const date = new Date(published_at).toLocaleDateString(undefined, { dateStyle: "medium" });
@@ -166,6 +192,7 @@ if (!positive && !negative) return;
 byId("rep-up").textContent = positive.toLocaleString();
 byId("rep-down").textContent = negative.toLocaleString();
 byId("rep").hidden = false;
+if (positive) stat("rep", positive);
 if (!vouches.length) return;
 byId("vouch-count").textContent = complete
 ? "Counted from our whole vouch channel. Showing recent +rep in turns."
